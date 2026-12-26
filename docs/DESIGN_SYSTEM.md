@@ -7,10 +7,23 @@ are authoritative.
 
 ## Status
 
-This is a design direction, not a finalized design system. No design tokens,
-component library, or approved visual prototype has been established.
-Finalize palette, typography, spacing, and component tokens only after a
-visual prototype is reviewed.
+The application now has a small CSS foundation in
+`src/styles/global.css`. It is an initial implementation, not a finalized
+design system or approved visual prototype. No component library has been
+introduced. Finalize palette, typography, spacing, and component tokens only
+after a visual prototype is reviewed.
+
+## Implemented foundation
+
+- CSS custom properties define dark navy surfaces, neutral text, and a
+  restrained cyan accent.
+- The application shell adapts to narrow screens.
+- A visible keyboard focus outline is defined.
+- A reduced-motion media query is present; no continuous animation is used.
+
+These starter values are implementation details for the initial shell, not
+final product tokens. Contrast and the visual system require a later design
+review.
 
 ## Principles from the master specification
 
@@ -26,7 +39,7 @@ visual prototype is reviewed.
 
 ## Design decisions to document
 
-- Approved palette, typography, spacing, and component tokens: Pending.
-- Responsive layout rules: Pending.
-- Interaction, focus, and reduced-motion behavior: Pending.
+- Approved palette, typography, spacing, and component tokens: Pending review.
+- Responsive layout rules beyond the initial shell: Pending.
+- Interaction, focus, and reduced-motion behavior for future controls: Pending.
 - Prototype review and verification: Pending.

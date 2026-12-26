@@ -1,0 +1,273 @@
+# PULSE Project Tasks
+
+This is the ordered implementation task tracker derived from the
+[master specification](../PULSE_MASTER_SPEC.md). The specification remains
+authoritative for scope and acceptance criteria. Detailed current status and
+verification evidence are maintained in [PROGRESS.md](./PROGRESS.md).
+
+## Status legend
+
+- `[x] VERIFIED`: acceptance criteria and relevant verification passed.
+- `[ ] IN PROGRESS`: actively being worked on; not yet complete.
+- `[ ] BLOCKED`: cannot proceed; blocker must be recorded in
+  [PROGRESS.md](./PROGRESS.md).
+- `[ ] NOT STARTED`: planned, not yet begun.
+
+Each task has a stable ID. Do not check a task as verified until its
+acceptance criteria and required verification pass. Future phases remain
+planned and are not design decisions.
+
+## Phase 0 — Discovery and project foundation
+
+### P0-01 — Establish the application foundation
+
+- [x] **VERIFIED**
+- **Prerequisites:** Repository and master specification available.
+- **Done when:**
+  - React, TypeScript, and Vite are configured with pinned direct dependency
+    versions and an npm lockfile.
+  - A minimal PULSE shell runs without a globe, live data, or fabricated
+    events.
+  - Strict TypeScript, ESLint, Vitest, and React Testing Library are set up
+    with the required npm scripts.
+
+### P0-02 — Verify the Phase 0 foundation
+
+- [x] **VERIFIED**
+- **Prerequisites:** P0-01.
+- **Done when:**
+  - A clean `npm ci`, automated tests, lint, typecheck, production build,
+    development server, and production preview have been run successfully.
+  - The shell has been checked in a browser at desktop and narrow mobile
+    widths.
+  - Results and remaining limitations are recorded in
+    [PROGRESS.md](./PROGRESS.md).
+
+### P0-03 — Document the implemented foundation
+
+- [x] **VERIFIED**
+- **Prerequisites:** P0-01 and P0-02.
+- **Done when:**
+  - Setup, architecture, test coverage, technical decisions, design status,
+    and high-level development status match the repository.
+  - Planned product features and unverified decisions are not represented as
+    completed.
+
+### P0-04 — Establish agent governance and project tracking
+
+- [x] **VERIFIED**
+- **Prerequisites:** P0-03.
+- **Done when:**
+  - The mandatory agent contract, ordered task tracker, and detailed progress
+    record exist and agree on Phase 0 completion and Phase 1 status.
+  - Documentation authority and conflict handling are explicit.
+  - Internal documentation links and repository status are checked.
+
+## Phase 1 — Visual foundation and globe
+
+### P1-01 — Review the initial visual direction
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P0-04.
+- **Done when:**
+  - A responsive dark-first prototype is reviewed against the visual and
+    accessibility principles in the master specification.
+  - Any approved design tokens and component conventions are documented
+    without presenting unreviewed values as final.
+
+### P1-02 — Verify globe engine and Earth asset choices
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P0-04; may proceed alongside P1-01 research.
+- **Done when:**
+  - The globe-engine and Earth-asset candidates have current maintenance,
+    compatibility, performance, licensing, attribution, and zero-cost
+    evidence.
+  - The selected direction or unresolved decision is recorded in
+    [DECISIONS.md](./DECISIONS.md) before adoption.
+
+### P1-03 — Implement the globe and its fallback
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P1-01 and P1-02.
+- **Done when:**
+  - The neutral globe supports drag, zoom, reset, and responsive resizing.
+  - Empty-data, WebGL-unavailable/context-loss, and reduced-motion behavior
+    have a usable fallback.
+  - Relevant behavior is tested without relying on live APIs.
+
+### P1-04 — Add fixture-based event exploration
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P1-03.
+- **Done when:**
+  - Clearly identified local fixtures support marker rendering, layer
+    visibility, event selection, and an accessible event-list alternative.
+  - Selection, filtering, and details remain consistent for zero, one, and
+    many fixture events, including a usable mobile layout.
+
+## Phase 2 — USGS earthquakes
+
+### P2-01 — Verify the USGS integration contract
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P1-04.
+- **Done when:**
+  - Current official feed documentation, schema, access, CORS, licensing,
+    attribution, quotas, caching, latency, and limitations are verified.
+  - The provider approval record and implementation decision are documented
+    before integration.
+
+### P2-02 — Implement and test the USGS adapter
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P2-01.
+- **Done when:**
+  - Validated USGS records normalize to the shared event model with source
+    identity, timestamps, units, and links preserved.
+  - Missing or malformed values are not fabricated.
+  - Deterministic fixtures cover parsing, validation, normalization, and
+    relevant edge cases.
+
+### P2-03 — Integrate earthquake presentation and resilience
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P2-02 and P1-04.
+- **Done when:**
+  - Earthquake markers, feed/details, attribution, refresh/freshness, cache,
+    and provider error states use the adapter.
+  - Provider failure does not crash unrelated UI, and stale data is labeled.
+  - Relevant integration and user-flow tests pass independently of live USGS.
+
+## Phase 3 — NASA EONET and weather
+
+### P3-01 — Verify EONET and weather source requirements
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P2-03.
+- **Done when:**
+  - Current official terms, schemas, access, quotas, CORS, licensing,
+    attribution, and caching are documented separately for each candidate.
+  - Weather is not approved unless its terms support the intended use.
+
+### P3-02 — Add natural-event and weather layers
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P3-01 and P2-03.
+- **Done when:**
+  - Approved providers use isolated adapters and validated normalized data.
+  - Missing or complex geometry is handled honestly.
+  - Weather observations, model-derived values, and forecasts are clearly
+    distinguished with units and timestamps.
+  - Providers can fail independently and use fixture-based tests.
+
+## Phase 4 — News
+
+### P4-01 — Verify GDELT and geographic-confidence requirements
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P3-02.
+- **Done when:**
+  - Current official API documentation and terms are reviewed.
+  - Event location is distinguished from publisher location/dateline, and
+    unsupported precision is not implied.
+  - Copyright-safe metadata/snippet handling and source links are specified.
+
+### P4-02 — Add defensible news discovery
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P4-01 approval.
+- **Done when:**
+  - Approved records are deduplicated and labeled with geographic confidence.
+  - Original publishers are linked, and repeated coverage is not presented
+    as independent confirmation without evidence.
+  - Feed and filtering behavior is tested with deterministic fixtures.
+
+## Phase 5 — Space launches and internet indicators
+
+### P5-01 — Verify and integrate launch data
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P4-02.
+- **Done when:**
+  - Current Launch Library terms, quotas, status fields, attribution, and
+    caching requirements are documented before integration.
+  - Scheduled, estimated, delayed, scrubbed, and completed states and
+    timezones are represented according to verified source data.
+  - Adapter failures and fixture tests are covered.
+
+### P5-02 — Assess internet-measurement suitability
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P5-01 may proceed independently after Phase 4.
+- **Done when:**
+  - OONI measurement methodology, coverage, terms, and interpretation limits
+    are researched.
+  - A decision to defer or proceed is documented; anomalies are not
+    represented as confirmed nationwide outages.
+
+## Phase 6 — Intelligence and timeline
+
+### P6-01 — Add deterministic explanations
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** At least one verified provider integration.
+- **Done when:**
+  - Explanations use only available source facts and clearly separate
+    source-grounded information from general context and uncertainty.
+  - Missing values and predictions are not invented.
+  - Category-specific explanation rules have deterministic tests.
+
+### P6-02 — Add timeline and cautious event relationships
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P6-01 and sufficient verified event data.
+- **Done when:**
+  - Timeline filtering uses an explicit supported time field.
+  - Any related-event presentation has documented evidence criteria and does
+    not assert relationships from weak similarity alone.
+  - Interaction and edge cases have fixture-based tests.
+
+### P6-03 — Evaluate optional local AI
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P6-01; optional and not a release dependency.
+- **Done when:**
+  - Hardware/model practicality, privacy, prompt-injection protections,
+    provenance, and zero-cost operation are assessed.
+  - Proceed/defer decision is recorded before implementation.
+  - Core product behavior remains useful with AI disabled.
+
+## Phase 7 — Polish, hardening, and deployment
+
+### P7-01 — Complete accessibility, performance, and reliability review
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** Product features intended for the first release are
+  implemented.
+- **Done when:**
+  - The master specification's browser, device, keyboard, reduced-motion,
+    offline, provider-failure, empty-data, and representative-volume checks
+    are performed and issues are resolved or documented.
+  - Performance claims are based on measurements, not assumptions.
+
+### P7-02 — Verify a zero-cost deployment path
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P7-01 and a production-ready build.
+- **Done when:**
+  - Hosting eligibility, limits, terms, and build/deployment steps are
+    verified and documented.
+  - Deployment requires no paid service, billing account, secret, or
+    unapproved provider.
+
+### P7-03 — Review release readiness
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** P7-01 and P7-02.
+- **Done when:**
+  - Mandatory first-public-release acceptance criteria in the master
+    specification are checked against evidence.
+  - Known limitations, provider terms, attribution, and deployment
+    instructions are documented.
+  - No unresolved critical security or data-integrity issue remains.

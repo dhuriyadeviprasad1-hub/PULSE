@@ -6,6 +6,7 @@ dist/
 dist-ssr/
 coverage/
 .vite/
+.vitest/
 *.tsbuildinfo
 
 # Environment files and secrets
