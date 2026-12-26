@@ -11,6 +11,9 @@ verification evidence are maintained in [PROGRESS.md](./PROGRESS.md).
 - `[ ] IN PROGRESS`: actively being worked on; not yet complete.
 - `[ ] BLOCKED`: cannot proceed; blocker must be recorded in
   [PROGRESS.md](./PROGRESS.md).
+- `[ ] AWAITING APPROVAL`: research or proposal is prepared, but explicit
+  project-owner approval is required before the task can be verified or
+  implementation can proceed.
 - `[ ] NOT STARTED`: planned, not yet begun.
 
 Each task has a stable ID. Do not check a task as verified until its
@@ -65,31 +68,62 @@ planned and are not design decisions.
 
 ## Phase 1 — Visual foundation and globe
 
-### P1-01 — Review the initial visual direction
+### P1-01 — Evaluate globe technology and visual architecture
 
-- [ ] **NOT STARTED**
+- [x] **VERIFIED**
 - **Prerequisites:** P0-04.
+- **Owner approval (2026-12-27):** Globe.GL with `react-globe.gl` is
+  provisionally approved as the library baseline. Particles with custom
+  screen-space picking are provisionally approved for desktop evidence only.
+  Desktop-first development is approved; mobile usability remains a release
+  requirement. This is not approval to implement the library, globe, picker,
+  or full application architecture.
+- **Follow-up evidence:** The desktop marker-selection comparison is
+  documented in [ADR-003](./DECISIONS.md#adr-003-globe-technology-and-phase-1-visual-architecture).
+  Owner-reported Android results cover the built-in particle picker, not the
+  custom picker. Custom-picker phone testing remains pending; preserve the
+  disposable local-Wi-Fi prototype until the owner explicitly authorizes
+  cleanup.
 - **Done when:**
-  - A responsive dark-first prototype is reviewed against the visual and
-    accessibility principles in the master specification.
-  - Any approved design tokens and component conventions are documented
-    without presenting unreviewed values as final.
+  - Globe.GL, Three.js, and CesiumJS are compared using official sources for
+    capabilities, lifecycle, licensing, maintenance, service/asset costs,
+    and implementation trade-offs.
+  - Any performance measurements state the machine, browser, viewport,
+    marker complexity, method, and limitations; unmeasured behavior is
+    labelled accordingly.
+  - A fixture-only visual and component architecture proposal is documented
+    without claiming implementation or final design tokens.
+  - The project owner explicitly approves or requests revision of the
+    recommendation. **Verified:** the owner provisionally approved the
+    library baseline and desktop-evidence-only marker method, and approved
+    desktop-first development on 2026-12-27. Mobile usability remains a release
+    requirement; implementation remains separately unauthorized.
 
-### P1-02 — Verify globe engine and Earth asset choices
+### P1-02 — Verify Earth imagery and geographic asset choices
 
-- [ ] **NOT STARTED**
-- **Prerequisites:** P0-04; may proceed alongside P1-01 research.
+- [x] **VERIFIED**
+- **Prerequisites:** P1-01 owner approval.
+- **Asset decision (2026-12-27):** Use a local procedural Earth material for
+  the first neutral globe; introduce no downloaded texture, imagery, country
+  boundaries, tiles, or hosted asset. This avoids third-party asset licensing,
+  attribution, hosting, and offline dependencies. External boundaries or
+  imagery remain deferred and require their own verification before use.
 - **Done when:**
-  - The globe-engine and Earth-asset candidates have current maintenance,
-    compatibility, performance, licensing, attribution, and zero-cost
-    evidence.
-  - The selected direction or unresolved decision is recorded in
-    [DECISIONS.md](./DECISIONS.md) before adoption.
+  - Candidate Earth textures, borders, and any other required assets have
+    verified licenses, attribution, size, hosting, and offline implications.
+  - A local procedural or license-verified asset choice is recorded before
+    adoption; no paid or unapproved tile/imagery service is required.
+- **Evidence:** The master specification permits a procedural Earth
+  material. No external asset is required or adopted for the first neutral
+  globe; therefore there is no asset license, attribution, byte-size,
+  hosting, or offline dependency to approve. This records an asset choice,
+  not its visual implementation.
 
 ### P1-03 — Implement the globe and its fallback
 
 - [ ] **NOT STARTED**
-- **Prerequisites:** P1-01 and P1-02.
+- **Prerequisites:** P1-01 and P1-02, plus separate explicit owner approval
+  to begin application implementation.
 - **Done when:**
   - The neutral globe supports drag, zoom, reset, and responsive resizing.
   - Empty-data, WebGL-unavailable/context-loss, and reduced-motion behavior
@@ -105,6 +139,16 @@ planned and are not design decisions.
     visibility, event selection, and an accessible event-list alternative.
   - Selection, filtering, and details remain consistent for zero, one, and
     many fixture events, including a usable mobile layout.
+  - The custom picker remains replaceable inside `GlobeView`; application
+    selection state is authoritative. Exact-overlap events remain explicitly
+    disambiguatable and are never selected arbitrarily.
+  - Automated tests cover isolated selection, far-side exclusion, drag
+    suppression, exact-overlap chooser behavior, and synchronized selection
+    between the globe and event interface.
+  - Before proceeding beyond this first working globe-selection milestone, a
+    physical-phone smoke test is performed and its device, browser, scenarios,
+    results, and limitations are recorded. Desktop evidence alone is
+    insufficient to pass this gate.
 
 ## Phase 2 — USGS earthquakes
 
