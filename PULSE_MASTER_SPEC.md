@@ -8,7 +8,7 @@ Contract\
 **Document status:** Baseline specification --- decisions marked
 *provisional* must be verified before implementation\
 **Version:** 1.0\
-**Last updated:** 24 December 2026
+**Last updated:** 31 December 2026
 
 ------------------------------------------------------------------------
 
@@ -57,6 +57,70 @@ A feature is `VERIFIED` only when its acceptance criteria and relevant
 tests have passed. Keep a separate implementation status document or a
 checklist in the repository; do not rewrite product requirements to make
 unfinished code appear complete.
+
+### 0.4 Desktop First. Mobile Later. Development Policy
+
+**Owner-approved on 31 December 2026.** Until the complete planned PULSE
+product is implemented and accepted on desktop/laptop:
+
+1.  Prioritize desktop UI, globe quality, interactions, event exploration,
+    data integrations, and all planned functionality.
+2.  Perform primary visual and functional implementation verification on
+    desktop/laptop.
+3.  Do not spend development time on dedicated mobile optimization,
+    mobile-specific polish, or phone-specific bug fixing.
+4.  Do not perform routine physical-phone testing during ordinary desktop
+    milestones.
+5.  Record mobile-specific bugs and defer their investigation and correction
+    to the dedicated mobile phase.
+6.  Do not intentionally introduce unnecessary mobile incompatibilities.
+
+This policy is a development priority, not abandonment of mobile support.
+It takes precedence over conflicting mobile-development timing, milestone
+verification, and physical-device testing requirements during the
+desktop-completion period.
+
+#### Requirements during desktop development
+
+-   Use shared application components and maintain a responsive-capable
+    architecture.
+-   Avoid hardcoded assumptions that unnecessarily prevent mobile adaptation.
+-   Preserve keyboard accessibility and semantic controls.
+-   Keep existing touch support where it already works without requiring
+    dedicated mobile refinement.
+-   Avoid architectural decisions that would require rebuilding the
+    application for mobile.
+-   Use desktop/laptop evidence for primary implementation acceptance.
+-   Record mobile-specific issues instead of performing dedicated
+    phone-specific investigation or correction.
+
+These safeguards do not create mandatory routine mobile QA or
+mobile-polish work during desktop development.
+
+#### Requirements deferred until the dedicated mobile phase
+
+-   Comprehensive mobile layout refinement.
+-   Physical-phone and mobile-browser testing.
+-   Touch interaction and globe-picking reliability work.
+-   Overlapping-marker chooser reliability on phones.
+-   Mobile performance and memory verification.
+-   WebGL fallback and recovery verification on phones.
+-   Mobile accessibility and regression testing.
+-   Dedicated correction of recorded mobile-only bugs.
+
+#### Requirements that remain mandatory for final release
+
+-   Responsive desktop and mobile layout.
+-   Mobile compatibility and touch-capable controls where practical.
+-   Keyboard accessibility and semantic controls.
+-   Mobile reliability, fallback/recovery, performance, and regression
+    requirements.
+-   Final release acceptance of mobile behavior.
+-   Final documentation of known mobile limitations.
+
+The dedicated mobile phase begins only after the complete planned PULSE
+product is implemented and accepted on desktop/laptop. It is a required
+release gate, not an optional polish task.
 
 ------------------------------------------------------------------------
 
@@ -1150,19 +1214,23 @@ release.
 -   User selects an event and sees details.
 -   User filters a category.
 -   User opens the source link.
--   Mobile layout remains usable.
+-   Desktop layout and desktop interaction remain usable. Mobile layout and
+    touch behavior are deferred to the dedicated mobile phase.
 
 Use deterministic fixtures and mocked network responses in automated
 tests. Do not make the test suite depend on live public APIs.
 
 ## 15.2 Manual test matrix
 
-Test at minimum: - Current Chrome and Firefox. - Safari where
-available. - Desktop wide viewport. - Laptop viewport. - Tablet
-viewport. - Narrow mobile viewport. - WebGL unavailable or context
-lost. - Offline or network disconnected. - One provider failing while
-others succeed. - Empty feed. - Large event volume. - Reduced-motion
-enabled. - Keyboard-only navigation.
+Test at minimum during desktop development: - Current Chrome and Firefox.
+- Safari where available. - Desktop wide viewport. - Laptop viewport. -
+WebGL unavailable or context lost. - Offline or network disconnected. -
+One provider failing while others succeed. - Empty feed. - Large event
+volume. - Reduced-motion enabled. - Keyboard-only navigation.
+
+The dedicated mobile phase adds tablet and narrow mobile viewports,
+physical-phone/browser testing, touch/picking/chooser reliability,
+mobile performance/memory, and phone WebGL fallback/recovery.
 
 ## 15.3 Definition of Done
 
@@ -1206,8 +1274,11 @@ data. - Accessible event list equivalent.
 
 Exit criteria: - Globe works without live APIs. - UI works with zero,
 one, and many fixture events. - Selection and filtering are
-consistent. - Mobile layout is usable. - WebGL fallback works. - No
-severe performance issue is observed in representative testing.
+consistent. - Desktop/laptop layout and interaction are usable. -
+Responsive/mobile-compatible architecture is preserved. - WebGL fallback
+works. - No severe desktop performance issue is observed in representative
+desktop testing. - Dedicated mobile layout/touch verification remains
+deferred to the dedicated mobile phase.
 
 ## Phase 2 --- USGS earthquakes
 
@@ -1268,15 +1339,56 @@ from weak similarity alone.
 
 ## Phase 7 --- Polish, hardening, and deployment
 
-Deliverables: - Performance optimization. - Accessibility review. -
-Cross-browser and mobile QA. - PWA only if its offline behavior is
+Deliverables: - Desktop performance optimization. - Desktop
+accessibility review. - Desktop/laptop cross-browser QA. - PWA only if
+its offline behavior is
 meaningful. - Production build and deployment guide. - Data source and
 license credits. - Final documentation and known-limitations list.
 
 Exit criteria: - Production build passes. - Deployment uses no paid
-service. - All mandatory release acceptance criteria pass. - No
-unresolved critical security or data-integrity issue. - Limitations are
-documented honestly.
+service. - Desktop product acceptance criteria pass. - No unresolved
+critical security or data-integrity issue. - Limitations are documented
+honestly. - Final release acceptance, including mobile behavior, remains
+gated by the dedicated mobile phase.
+
+## Dedicated mobile adaptation and verification phase
+
+This phase begins after the complete planned PULSE product is implemented
+and accepted on desktop/laptop. It is required before final product
+release.
+
+### M-01 --- Mobile adaptation and physical-device verification
+
+Prerequisites: - Complete planned desktop product accepted. - P7-01
+desktop hardening and P7-02 deployment verification complete.
+
+Deliverables: - Responsive layout refinement. - Representative
+physical-phone and mobile-browser testing. - Touch interaction and globe
+picking verification. - Overlapping-marker chooser reliability. -
+Mobile performance and memory checks. - WebGL fallback/recovery on
+phones. - Mobile accessibility and regression testing.
+
+Exit criteria: - Actual device, browser, scenarios, results, and
+limitations are recorded. - Mobile-only issues are resolved or documented.
+- The event overlap chooser touch issue is corrected and verified or
+documented as a remaining release limitation. - Mobile behavior is
+accepted for final release.
+
+### M-02 --- Mobile polish and regression protection
+
+Prerequisites: M-01.
+
+Deliverables: - Dedicated mobile layout/polish corrections. -
+Regression protection for corrected touch/picker behavior. - Final
+mobile known-limitations list.
+
+Exit criteria: - Mobile corrections do not weaken shared-component
+architecture or desktop behavior. - Automated/regression checks cover
+corrected behavior where practical. - Final release readiness can proceed.
+
+The known mobile issue remains: **The event overlap chooser appears briefly
+and disappears automatically during touch interaction.** It remains
+documented until corrected and verified in this dedicated phase.
 
 ------------------------------------------------------------------------
 

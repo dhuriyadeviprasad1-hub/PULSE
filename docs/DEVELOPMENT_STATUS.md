@@ -5,15 +5,19 @@ state, verification evidence, limitations, and next steps are maintained in
 [PROGRESS.md](./PROGRESS.md). Planned scope and acceptance criteria remain in
 the [master specification](../PULSE_MASTER_SPEC.md). Use its status labels:
 `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED — NOT VERIFIED`,
-`VERIFIED`, `AWAITING APPROVAL`, `DEFERRED`, and `REMOVED FROM SCOPE`.
+`VERIFIED`, `DEFERRED`, and `REMOVED FROM SCOPE`.
 
 ## Overall status
 
 **Phase 0: VERIFIED.** The initial React + TypeScript + Vite foundation and
 its required checks have passed. P1-01 and P1-02 are verified research and
 asset decisions. P1-03's bounded neutral globe and fallback implementation
-is VERIFIED. Desktop-first development is approved; mobile usability remains
-a release requirement.
+is VERIFIED. P1-04 fixture-based event exploration is overall IMPLEMENTED —
+NOT VERIFIED. Implementation is complete. Desktop verification is
+**VERIFIED — OWNER ACCEPTED** on 2026-12-31. Mobile verification is deferred
+to the dedicated mobile phase. Overall mobile/release readiness remains
+incomplete. Desktop-first development is the owner-approved
+strategy; mobile usability remains a final-release requirement.
 
 ## Phase tracker
 
@@ -21,14 +25,56 @@ a release requirement.
 | --- | --- | --- |
 | Initial repository documentation | VERIFIED | Existing documentation was updated to match the implementation. |
 | React + TypeScript + Vite foundation | VERIFIED | Minimal application shell and required Phase 0 checks passed; see [PROGRESS.md](./PROGRESS.md) for evidence. |
-| P1-01 globe technology and visual architecture | VERIFIED | Owner provisionally approved the library baseline and marker method for desktop evidence only, and approved desktop-first development; mobile usability remains a release requirement. P1-03 was separately authorized within its task scope. |
+| P1-01 globe technology and visual architecture | VERIFIED | Globe.GL with `react-globe.gl` is the approved library baseline; P1-04's particle markers and custom screen-space picker were separately authorized. |
 | P1-02 Earth imagery and geographic assets | VERIFIED | Use a local procedural material for the first neutral globe; no external imagery, boundaries, tiles, or hosted services. |
-| P1-03 globe and fallback implementation | VERIFIED | Automated and Chromium evidence passed; owner reports a physical Android test over local Wi-Fi using the Vite development server and that the globe works smoothly. Device model, browser, scenario outcomes, and measurements were not reported. |
-| Product features | NOT STARTED | Event markers, feeds, providers, and event features are not implemented. |
+| P1-03 globe and fallback implementation | VERIFIED | Automated and Chromium evidence passed; owner reports a physical Android test over local Wi-Fi using the Vite development server and that the globe works smoothly. Device model, browser, per-scenario results, and measurements were not reported. |
+| P1-04 fixture-based event exploration | IMPLEMENTED — NOT VERIFIED | Implementation complete. Desktop verification: VERIFIED — OWNER ACCEPTED on 2026-12-31. Mobile verification deferred. Overall mobile/release readiness incomplete. |
+| P2-01 USGS integration contract | VERIFIED | Official GeoJSON summary feed contract reviewed; `all_day.geojson` approved with conditions for MVP display. FDSN custom query deferred. |
+| P2-02 USGS adapter | VERIFIED | Adapter parsing/normalization, typed errors, cache validators, deterministic fixtures, and 35-test suite passed. Live UI display remains P2-03. |
+| P2-03 USGS desktop integration | VERIFIED — WITH PUBLICATION RESTRICTION | Desktop lifecycle/UI/policy integration verified. Owner confirmed live retrieval, rights-pending, refresh/count updates, disabled checkbox, fixture markers/selection/details. Public live display remains blocked. |
+| P2-04 USGS contributor publication rights | DEFERRED | External evidence and source-specific approval required. Not a P3-01 prerequisite. |
+| P3-01 EONET/weather source requirements | VERIFIED — RESEARCH/APPROVAL ONLY | EONET APPROVED WITH CONDITIONS for technical visualization. MET Norway global current/forecast plus NWS US-only supplemental weather APPROVED WITH CONDITIONS. Open-Meteo INSUFFICIENT EVIDENCE. Global severe-weather alerts remain unresolved. |
+| P3-02 Add natural-event and weather layers | NOT STARTED | MET Norway is the selected primary global weather provider. EONET remains conditionally approved with public live display/redistribution blocked. NWS is optional US-only supplemental/deferred. Open-Meteo excluded. Global severe-weather alerts excluded. |
+| Remaining product features | NOT STARTED | Live providers, timeline, search, and later dashboard functionality are not implemented. |
 
-Phase 0 and P1-03 acceptance criteria are met; product features remain not
+**Outstanding mobile issue:** The event overlap chooser appears briefly and
+disappears automatically during touch interaction on mobile. Dedicated
+investigation/correction is deferred to the later mobile reliability phase
+unless the same issue also affects desktop. Existing desktop selection behavior
+remains preserved. Mobile picking is not fully verified.
+
+**Policy resolution:** The owner explicitly authorized updating the master
+specification on 2026-12-31. The Desktop First. Mobile Later. policy now
+takes precedence over conflicting mobile timing, milestone verification,
+and physical-device testing requirements during desktop completion.
+P1-04 remains overall `IMPLEMENTED — NOT VERIFIED`; mobile verification is
+deferred, while desktop acceptance permits subsequent desktop milestones.
+
+Phase 0 and P1-03 acceptance criteria are met. Broader cross-browser and
+low-end-hardware QA remains outstanding. P1-04 desktop acceptance permits
+P2-01 and subsequent desktop milestones to proceed. P1-04 overall remains
+not verified because mobile verification and final release readiness remain
+incomplete. Do not mark planned features complete because documentation or UI
+alone exists.
+
+P2-01 is VERIFIED as a research/approval task. P2-02 is VERIFIED as an
+adapter-only implementation task. P2-03 is VERIFIED — WITH PUBLICATION
+RESTRICTION: desktop integration/lifecycle, fail-closed rights enforcement,
+owner-confirmed desktop behavior, and fixture behavior are verified. Live
+public USGS display remains blocked by contributor-rights review.
+P2-04 is a deferred rights follow-up and is not a P3-01 prerequisite.
+P3-01 is VERIFIED as research/approval only. EONET's API is technically
+suitable for global natural-event visualization but display/reuse rights,
+third-party source rights, attribution/disclaimer, and conservative caching
+remain conditions. MET Norway locationforecast is a viable zero-cost global
+current/forecast candidate with conditions; NWS is US-only supplemental.
+Open-Meteo remains insufficient evidence because its free API is
+non-commercial-only and PULSE's commercial/non-commercial status is
+unresolved. Global severe-weather alerts remain unresolved. P3-02 is not
 started.
-The first working globe-selection milestone must pass its specified automated
-selection tests and a recorded physical-phone smoke test before work proceeds
-beyond that milestone. Do not mark planned features complete because
-documentation or UI alone exists.
+P3-02 scope is now documented: MET Norway is the primary global weather
+provider; EONET may be implemented under a fail-closed publication boundary
+but unrestricted public live display/redistribution remains blocked; NWS is
+optional US-only supplemental/deferred; Open-Meteo is excluded; global
+severe-weather alerts remain excluded. P3-02 implementation requires explicit
+owner start authorization.

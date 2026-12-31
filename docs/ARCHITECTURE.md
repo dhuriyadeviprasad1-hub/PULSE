@@ -6,9 +6,17 @@ implementation from future architecture.
 
 ## Current status
 
-The Phase 0 foundation uses React, TypeScript, and Vite. The application is a
-client-rendered shell with no router, server, provider, globe, or persistent
-state.
+The React, TypeScript, and Vite application is client-rendered, with no
+router, server, provider, or persistent state. P1-03 is VERIFIED: the shell
+contains a dedicated `GlobeView` with a lazily loaded `GlobeRenderer`, local
+procedural Earth texture, controls, and recoverable failure states. Event
+markers, deterministic local fixtures, category visibility, an accessible
+event list, selection, details, and custom picking are implemented for P1-04.
+P1-04 remains overall IMPLEMENTED — NOT VERIFIED because mobile verification
+and final release readiness remain incomplete.
+P2-02 provides an isolated, tested USGS adapter. P2-03 adds application-side
+live lifecycle/UI integration with a fail-closed publication policy. Public
+live USGS display remains blocked; no live record reaches public UI.
 
 ## Project structure
 
@@ -23,6 +31,25 @@ src/
   app/
     App.tsx
     App.test.tsx
+    events/
+      event.ts
+      fixtures.ts
+    data/
+      usgs/
+        fixtures.ts
+        publicationPolicy.ts
+        publicationPolicy.test.ts
+        useUsgsEarthquakes.ts
+        useUsgsEarthquakes.test.ts
+        usgsAdapter.ts
+        usgsAdapter.test.ts
+    globe/
+      GlobeView.tsx
+      GlobeRenderer.tsx
+      GlobeRenderer.test.tsx
+      picking.ts
+      picking.test.ts
+      earth-texture.svg
   main.tsx
   styles/
     global.css
@@ -34,11 +61,24 @@ src/
 
 - `index.html` provides document metadata and the React mount element.
 - `src/main.tsx` loads global styling and mounts the app in React Strict Mode.
-- `src/app/App.tsx` renders the basic identity and honest development status;
-  it contains no event data or product feature behavior.
+- `src/app/App.tsx` owns deterministic fixture state, category visibility,
+  selected event identity, the accessible event list, and event details.
+- `src/app/events/event.ts` defines local event/category types, labels, and
+  marker colors; `fixtures.ts` contains local-only demonstration records.
+- `src/app/globe/GlobeView.tsx` owns the globe section, empty-data state,
+  WebGL availability check, lazy-loading boundary, retryable fallback, and
+  ambiguous-marker chooser.
+- `src/app/globe/GlobeRenderer.tsx` owns the `react-globe.gl` instance,
+  pointer rotation and zoom controls, camera reset and limits, responsive
+  sizing, reduced-motion behavior, WebGL context-loss recovery, category
+  particle layers, and the replaceable screen-space picker.
+- `src/app/globe/picking.ts` contains pure CSS-pixel hit testing, visible-
+  surface exclusion, tunable thresholds, and pointer-gesture suppression.
+- `src/app/globe/earth-texture.svg` is a local procedural Earth asset.
 - `src/styles/global.css` defines the initial dark-first tokens, responsive
   shell styling, focus outline, and reduced-motion handling.
-- `src/app/App.test.tsx` tests behavior visible in the rendered shell.
+- `src/app/App.test.tsx`, `GlobeRenderer.test.tsx`, and `picking.test.ts`
+  cover application synchronization, renderer recovery, and picking logic.
 - `src/test/setup.ts` registers jest-dom matchers and test cleanup.
 - `vite.config.ts` configures the React plugin and Vitest's jsdom environment.
 - `tsconfig.json` enables strict, no-emit TypeScript checking for app and Vite
@@ -64,109 +104,156 @@ scaffolded.
 
 ## Decisions and future considerations
 
+- **Development priority:** Desktop/laptop implementation and primary
+  verification come first until the complete planned product is implemented
+  on the laptop. Continue responsive layouts, sensible breakpoints,
+  touch-compatible controls where practical, keyboard accessibility, and
+  shared components that can serve mobile without rebuilding the application.
+  Do not introduce desktop-only assumptions into shared components. Dedicated
+  mobile testing, phone optimization, and mobile-specific polish are deferred
+  to a later mobile reliability phase; ordinary feature work should not spend
+  disproportionate time on mobile layouts.
 - Use the Vite client-rendered setup from the master specification; do not add
   a server or routing until a product need justifies it.
 - Keep React state local until the shell needs shared state.
 - Add provider adapters, validation, normalization, caching, and domain types
   only when a data integration is approved and in scope.
-- Globe rendering remains unimplemented. The owner has provisionally
-  approved the Phase 1 library baseline and the initial no-external-asset
-  choice, provisionally approved the marker method for desktop evaluation,
-  and approved desktop-first development. Mobile usability remains a release
-  requirement; implementation remains unauthorized pending separate owner
-  approval.
+- P2-02 adds a provider-isolated USGS adapter under `src/app/data/usgs`.
+  It validates the approved `all_day.geojson` FeatureCollection, normalizes
+  supported fields into the shared `PulseEvent` model, preserves source
+  identity/links/contributor identity, and uses typed errors plus an in-memory
+  cache with validator support. It does not activate live UI display.
+- P1-03 is VERIFIED using the approved `globe.gl` and `react-globe.gl`
+  dependencies and a local procedural asset. The owner reports that the globe
+  works smoothly on a physical Android device accessed through the Vite
+  development server over local Wi-Fi; broader device and browser QA remains
+  outstanding.
+- P1-04 is overall IMPLEMENTED — NOT VERIFIED. Implementation is complete.
+  Desktop verification is **VERIFIED — OWNER ACCEPTED** on 2026-12-31.
+  Mobile verification is deferred to the dedicated mobile phase. Overall
+  mobile/release readiness remains incomplete.
+- P2-01 is VERIFIED and approved the official `all_day.geojson` feed with
+  conditions. P2-02 is VERIFIED as adapter-only implementation; P2-03 remains
+  responsible for UI activation, presentation, cache persistence, refresh,
+  attribution, and error states.
+- P2-03 is VERIFIED — WITH PUBLICATION RESTRICTION. The app now owns a live USGS lifecycle
+  hook, fail-closed publication policy, live/fixture event merge, live status
+  panel, refresh control, source attribution/link/details, and stale/error/
+  empty/pending states. Default policy remains `NO_PUBLICATION`; no live
+  record reaches public UI. Final full suite passed 53/53. Owner desktop
+  verification confirmed live retrieval, rights-pending, refresh/count updates,
+  disabled checkbox, fixture markers/selection/details. Live public display
+  remains blocked.
+- The default live adapter is module-level and stable. The previous default
+  parameter created a new adapter on every App render, changing the lifecycle
+  hook dependency and causing maximum-update-depth in the live-enabled browser.
+  A regression test rerenders App and asserts adapter creation does not recur.
+- P2-04 is a deferred rights-review/publication follow-up. It requires external
+  contributor-rights evidence and source-specific approval. It is not a
+  prerequisite for P3-01.
+- P3-02 scope is documented: MET Norway Locationforecast is the selected
+  primary global weather provider. EONET remains conditionally approved,
+  with unrestricted public live display/redistribution blocked. NWS is
+  optional US-only supplemental/deferred. Open-Meteo is excluded. Global
+  severe-weather alerts are excluded. P3-02 implementation has not started.
 - See [DECISIONS.md](./DECISIONS.md) for stack compatibility evidence and
   alternatives.
 
-## Phase 1 globe architecture — approved research baseline, provisional marker method
+## Phase 1 globe architecture — P1-03 verified; P1-04 implemented
 
-This is an approved research direction, not implemented code or approval to
-begin implementation. The candidate comparison, zero-cost analysis, bounded
-performance evidence, and explicit approval boundaries are recorded in
+P1-03's renderer boundary and P1-04's fixture-based event exploration are
+implemented. P1-04 remains overall IMPLEMENTED — NOT VERIFIED because
+mobile verification and final release readiness remain incomplete. The candidate comparison, zero-cost
+analysis, bounded performance evidence, and approval history are recorded in
 [ADR-003](./DECISIONS.md#adr-003-globe-technology-and-phase-1-visual-architecture).
 
-- **Rendering boundary:** One React-owned `GlobeView` contains a
-  `react-globe.gl` instance. Keep the renderer mounted across selection and
-  filter changes; update marker/layer props instead of recreating WebGL.
-  Observe the container size and pass its dimensions to the globe.
+- **Rendering boundary:** `GlobeView` encapsulates a lazily loaded
+  `GlobeRenderer`, which owns one `react-globe.gl` instance. The renderer
+  observes its container and passes measured dimensions to the globe. Keep
+  the renderer mounted across selection and existing layer-visibility/filter
+  changes; update marker/layer props instead of recreating WebGL.
 - **Lifecycle:** The React wrapper uses `react-kapsule`; its unmount cleanup
   invokes Globe.GL's destructor, which pauses animation and disposes its
-  layers, controls, and renderer. Keep one instance per mounted viewport.
-  Pause rendering while the document is hidden; do not auto-rotate.
-- **Data boundary:** Keep `PulseEvent`, filters, selected ID, and timeline
-  state in React/application code. Derive `GlobeMarker` view records only
-  from events with validated WGS84 coordinates (latitude −90..90,
-  longitude −180..180). Pass longitude and latitude as named fields; never
-  invent a centroid for coordinate-less events. Resolve a clicked marker
-  record to its stable event ID before updating application selection state.
-- **Markers, selection, and camera:** The owner provisionally approved
-  Globe.GL with `react-globe.gl` as the library baseline and provisionally
-  approved particles with custom screen-space picking as the marker method.
-  Desktop-first development is approved; mobile usability remains a release
-  requirement. Keep the picker replaceable inside `GlobeView`; it reports a
-  selected stable event ID, while application state remains authoritative for
-  selection. On pointer release, the picker considers visible candidates
-  within its CSS-pixel radius, excludes far-side markers, suppresses selection
-  after drags/cancelled gestures, and presents an explicit chooser for
-  ambiguous candidates, including exact overlaps. Never choose arbitrarily
-  among indistinguishable events. Keep category markers a fixed size so size
-  does not imply severity. Avoid thousands of unmerged point cylinders: the
-  disposable 5,000-event test produced 5,002 draw calls. Merged cylinders
-  reduce calls but disable Globe.GL's built-in individual point callbacks.
-  Camera limits/reset remain in the rendering boundary. Mobile selection
-  remains unverified and must pass the first working globe milestone's
-  physical-phone smoke test before further work proceeds.
-- **Filter/update boundary:** Keep the full normalized fixture/event set,
-  category filters, timeline, and selected ID in application state. Derive
-  visible category particle sets from that state and update layer data
-  without rebuilding the globe or renderer. In the 5,000-fixture prototype,
-  category and timeline changes took 0.30–0.40 ms for filtering plus the
-  data setter on the measured desktop; this is not a mobile or GPU
-  performance claim.
-- **Assets and cost:** For the first neutral globe, use a local procedural
-  Earth material with no external texture, boundary dataset, imagery, tiles,
-  or hosted service. This is the P1-02 asset decision, not implemented code.
-  Defer geographic boundaries and other external assets until separately
-  verified for license, attribution, size, hosting, and offline use. Do not
-  configure Cesium ion, hosted globe imagery, proprietary tiles, or an
-  unapproved tile endpoint.
-- **States and accessibility:** Show a loading state only while a local
-  texture or renderer initializes; keep the fixture list available. On
-  WebGL creation failure or context loss, show a clear status and switch to
-  the semantic event-list view with retry when possible. The list is the
-  keyboard/touch equivalent for marker selection; never rely on canvas
-  picking, hover, or color alone; provide a visible category key and textual
-  labels. Disable entrance/automatic motion and animated focus under
-  `prefers-reduced-motion`.
-- **Responsive strategy:** Let the globe remain the primary visual on
-  desktop, with compact category controls and a feed/details panel. On
-  mobile, give the globe the upper viewport and place feed/details in a
-  touch-friendly sheet. Cap drawing-buffer pixel ratio, reduce visual
-  effects, and test representative device hardware before setting any
-  performance claim.
+  layers, controls, and renderer. The current implementation disables
+  auto-rotation and caps device pixel ratio; page-hidden rendering behavior
+  and longer-term lifecycle performance remain broader QA considerations.
+- **Current controls and recovery:** `GlobeRenderer` enables pointer
+  rotation and zoom, disables pan, applies minimum/maximum camera distances,
+  exposes reset, observes responsive size, respects reduced motion, and
+  handles WebGL context loss/restoration. `GlobeView` reports loading,
+  unavailable-WebGL, and lazy-chunk failure states with retry where recovery
+  is possible. “No events” appears when the fixture dataset or visible layers
+  contain no events.
+- **P1-04 data boundary:** Local fixture records, layer visibility, existing
+  filter state, and selected event ID are held in application state. Derive
+  marker records only from fixtures with validated WGS84 coordinates
+  (latitude −90..90, longitude −180..180); do not invent coordinates for
+  events that lack them. Application state remains authoritative for
+  selection, event-list state, and details. Marker and list selection update
+  the same event, gently focus the globe, and open its details; closing
+  details restores the prior globe view and filter state. Clear selection
+  gracefully if the selected event is filtered out.
+- **P1-04 markers and selection:** Particles use custom screen-space picking.
+  Keep the picker encapsulated and replaceable inside `GlobeView`; it reports a
+  selected event ID while application state remains authoritative. Prefer a
+  pure hit-testing function that receives projected marker positions in
+  CSS-pixel coordinates relative to the canvas. Determine visible-hemisphere
+  eligibility from current globe/camera state; projected proximity alone
+  does not exclude far-side markers. Disable built-in click selection and
+  ignore picks while the WebGL context is lost. Suppress selection after
+  drags, cancelled gestures, empty-space taps, and pinches. Recompute
+  hit-test inputs after resize, zoom, and context restoration. Any pixel
+  threshold is a tunable parameter, not a fixed requirement. Use an
+  accessible chooser for close-but-distinct candidates and exact overlaps;
+  never select arbitrarily. The chooser supports keyboard and touch and can
+  be dismissed. Mobile verification is deferred to the dedicated mobile phase; see
+  [ADR-003](./DECISIONS.md#marker-rendering-and-selection-follow-up).
+- **P1-04 filter/update boundary:** Keep fixture records, layer visibility,
+  the task's existing filtering behavior, and selected ID in application
+  state. Keep selection synchronized between the globe, event list, and
+  details; selection gently focuses the globe, and closing details restores
+  the prior view and filter state. Update visible particle data without
+  rebuilding the globe or renderer. Do not add timeline behavior or live
+  provider integration to P1-04.
+- **Assets and cost:** The implemented first neutral globe uses a local
+  procedural Earth material with no external imagery, boundary dataset,
+  tiles, or hosted service. Defer external assets until separately verified
+  for license, attribution, size, hosting, and offline use. Do not configure
+  Cesium ion, hosted globe imagery, proprietary tiles, or an unapproved tile
+  endpoint.
+- **P1-04 accessibility and fallback:** The accessible event list is rendered
+  outside `GlobeView`, with keyboard and touch operation, textual labels, and
+  a usable event-details interface. The list and details remain available
+  when WebGL is unavailable or the context is lost. Selection does not depend
+  on canvas picking, hover, or color alone. The current no-data P1-03 fallback
+  is explanatory; the event interface is preserved in both failure states.
+- **Responsive strategy:** The globe and event interface preserve
+  responsive/mobile-compatible architecture. Desktop evidence and viewport
+  emulation do not replace final mobile readiness. The master specification's
+  Desktop First. Mobile Later. policy defers dedicated mobile testing and
+  phone-specific correction to the later mobile phase.
 
-### Proposed first prototype hierarchy
+### Implemented first exploration hierarchy
 
 ```text
-App (fixture state, selected event, categories, time window)
+App (fixture state, selected event, layer visibility)
 ├── GlobalHeader (PULSE identity, fixture-only status)
-├── CategoryRail / mobile category strip
+├── Layer controls / mobile layer strip
 ├── Overview
 │   ├── GlobeView
 │   │   ├── Globe.GL instance
-│   │   ├── Replaceable particle picker
-│   │   └── WebGLFallback
-│   └── EventFeed / accessible event list
-├── EventDetails (replaces or accompanies the feed)
-└── TimelineControls
+│   │   └── Replaceable particle picker
+│   ├── EventList (accessible alternative, outside GlobeView)
+│   └── EventDetails
 ```
 
-The prototype should use clearly labelled local fixtures only. Selecting a
-marker or list row selects the same event and focuses the globe; category and
-time filters update the globe and feed together. Empty fixtures leave the
-neutral Earth visible. This hierarchy and the visual treatment remain
-proposed; no dashboard components, final design tokens, or live provider
-behavior are implied.
+P1-04 uses clearly labelled local fixtures only. Selecting a marker or list
+row updates the same application-selected event and its details. Existing
+layer visibility/filtering stays synchronized across the globe, event list,
+and details. Empty, single-event, and multiple-event fixtures remain usable;
+the event list and details survive WebGL unavailability and context loss. No
+live provider behavior, timeline, or broader dashboard functionality is
+included.
 
 ## Verification
 

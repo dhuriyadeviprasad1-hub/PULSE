@@ -70,14 +70,54 @@ recommended or provisional is not an accepted implementation decision.
 ## Open decisions
 
 The initial UI values are not a final design system. The project owner
-provisionally approved Globe.GL with `react-globe.gl` as the Phase 1 library
-baseline and provisionally approved particles with custom screen-space
-picking as the desktop-first marker method. Desktop-first development is
-approved; mobile usability remains a release requirement and a gate at the
-first working globe-selection milestone. These approvals do not authorize
-application implementation. The master specification's verification register
+approved Globe.GL with `react-globe.gl` as the Phase 1 library baseline and
+approved particles with custom screen-space picking as the initial marker
+method. The master specification now defines Desktop First. Mobile Later.
+as authoritative. Mobile usability remains a final-release requirement.
+The owner authorized fixture-based P1-04 implementation on
+2026-12-31; mobile verification is deferred to the dedicated mobile phase.
+The master
+specification's verification register
 also remains open for data-provider terms, place search, hosting eligibility,
 optional local AI, and PWA scope before their relevant implementation.
+
+## ADR-004: Desktop-first development strategy
+
+- **Status:** Owner-approved.
+- **Date:** 2026-12-31.
+- **Context:** PULSE development needs a clear priority while the complete
+  planned product is still being implemented. The existing project
+  requirements still require responsive desktop/mobile behavior and
+  accessibility, but dedicated mobile reliability work has repeatedly
+  competed with desktop feature completion.
+- **Decision:** Prioritize desktop/laptop UI, globe quality, interactions,
+  event exploration, and planned product functionality until the complete
+  planned product is implemented on the laptop. Primary visual and functional
+  verification is desktop-first.
+- **Rationale:** Focus limited implementation and verification effort on
+  completing the planned product experience on the primary development
+  platform, then perform a dedicated mobile reliability pass.
+- **Mobile compatibility boundary:** Desktop-first does not mean
+  desktop-only. Continue responsive layouts and sensible breakpoints,
+  touch-compatible controls where practical, keyboard accessibility, and
+  shared components that do not require rebuilding for mobile. Avoid
+  desktop-only assumptions in shared components. Do not spend disproportionate
+  time on mobile-specific polish during ordinary feature development.
+- **Deferred mobile work:** Comprehensive mobile testing, mobile-specific
+  polish, phone optimization, and dedicated investigation/correction of
+  mobile-only issues are deferred to a later mobile reliability phase.
+- **Known mobile issue:** The event overlap chooser appears briefly and
+  disappears automatically during touch interaction on mobile. Keep it
+  documented and defer dedicated investigation/correction to the later mobile
+  reliability phase unless it also affects desktop. Existing desktop selection
+  behavior remains preserved.
+- **Specification resolution:** On 2026-12-31 the owner explicitly authorized
+  updating the master specification. Its Desktop First. Mobile Later. policy
+  now takes precedence over conflicting mobile timing, milestone verification,
+  and physical-device testing requirements during desktop completion.
+  Mobile compatibility and final-release requirements remain mandatory.
+  P1-04 remains overall `IMPLEMENTED — NOT VERIFIED`; mobile verification is
+  deferred, while desktop acceptance permits subsequent desktop milestones.
 
 ## ADR-002: Documentation authority and progress tracking
 
@@ -96,10 +136,172 @@ optional local AI, and PWA scope before their relevant implementation.
   planning, and observed implementation status so long-running work remains
   traceable without duplicating or weakening the specification.
 
+## ADR-005: USGS earthquake integration contract
+
+- **Status:** Approved with conditions.
+- **Date:** 2026-12-31.
+- **Context:** P2-01 must verify the current official USGS earthquake
+  contract before P2-02 adapter implementation.
+- **Decision:** Use the official
+  `https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson`
+  summary feed for the MVP display integration. FDSN custom query remains
+  deferred unless a later acceptance criterion requires it.
+- **Schema:** The official GeoJSON summary feed is a FeatureCollection.
+  Features use `properties` for magnitude, place, event time, updated time,
+  URL, detail URL, status, network/source identifiers, magnitude type,
+  and other optional fields. `geometry.coordinates` contains longitude,
+  latitude, and depth. `id` is the preferred event identifier.
+- **Access:** No authentication is required. Live GET/OPTIONS probes returned
+  `Access-Control-Allow-Origin: *`, GET/OPTIONS methods, and wildcard headers.
+- **Update/cache:** Official feed documentation states all summary feeds update
+  every minute. Live headers returned `Cache-Control: public, max-age=60`,
+  `Last-Modified`, and a 60-second `Expires` value. Use conservative refresh
+  and stale-cache fallback.
+- **Limits:** No explicit request quota/rate limit was found in current official
+  docs. FDSN `limit` is capped at 20,000. FDSN time/area limits are described
+  as evaluated but not enforced yet and may be rejected in the future.
+- **Licensing/attribution:** Current official USGS Copyrights and Credits
+  policy states USGS-authored or produced material is in the U.S. public
+  domain and asks for proper credit. This applies to USGS-authored or
+  produced material; it does not establish blanket public-domain status for
+  every third-party contribution included in ComCat. Use
+  `Credit: U.S. Geological Survey` and link to the original USGS event page.
+  PULSE public display of event information is itself a form of reuse.
+  Contributor-rights review must therefore cover public display,
+  redistribution, and reuse whether or not PULSE is commercial. Preserve
+  `net`, `sources`, and `ids`, and recheck third-party contributor licensing
+  before public display or redistribution. USGS public-domain status is
+  specifically stated for the United States; international reuse may require
+  additional rights consideration.
+- **Known limitation:** The official Feed Lifecycle Policy URL linked by the
+  feed docs returned HTTP 404 on 2026-12-31. The direct official Copyrights
+  and Credits page returned HTTP 403 from this environment; its official
+  content was retrieved through a text-rendering proxy. Recheck both URLs
+  immediately before P2-02 integration.
+- **Unrestricted worldwide reuse:** P2-01 does not independently clear every
+  ComCat record for unrestricted worldwide reuse. The approval remains
+  technical and conditional; third-party contributor rights remain
+  unresolved until separately reviewed.
+- **Fallback:** Preserve usable cached data and label stale/unavailable state.
+  Provider failure must not crash unrelated UI.
+- **Consequences:** P2-02 may implement the adapter against the approved
+  `all_day.geojson` contract. P2-02 must validate/missing values honestly,
+  preserve source identity/timestamps/units/links, and use deterministic
+  fixtures. P2-03 remains responsible for presentation, refresh/freshness,
+  cache, attribution, and error states.
+- **P2-02 implementation:** The adapter is provider-isolated under
+  `src/app/data/usgs`, uses deterministic fixtures/tests, preserves source
+  identity/links/contributor identity, and carries
+  `rightsBoundary: CONDITIONAL_CONTRIBUTOR_REVIEW`. It does not activate live
+  public display. P2-03 must enforce contributor-rights review before
+  public-display activation.
+- **P2-03 implementation:** Application lifecycle/UI integration uses the
+  P2-02 adapter and a fail-closed publication policy. Default policy is
+  `NO_PUBLICATION`; missing/unknown rights status fails closed. Explicit
+  approval is testable only through a documented policy path. No production
+  allowlist was invented. Live public display remains blocked until
+  contributor-rights review is explicitly documented.
+- **P2-03 acceptance:** Desktop integration/lifecycle behavior is verified
+  with publication restriction. Owner desktop evidence confirmed live retrieval,
+  rights-pending, manual refresh/count updates, disabled checkbox under default
+  policy, fixture markers remaining visible, fixture marker selection, and
+  fixture details. Live public USGS earthquake display remains blocked.
+- **P2-04 rights follow-up:** A deferred formal milestone is defined for
+  external contributor-rights evidence, source-specific approval, attribution/
+  licensing conditions, and a tested approval mechanism. It is not a
+  prerequisite for P3-01.
+
+## ADR-006: P3-01 EONET and weather source decisions
+
+- **Status:** **VERIFIED — research/approval only.**
+- **Date:** 2027-01-01.
+- **Context:** P3-01 independently evaluated NASA EONET and weather
+  candidates against PULSE's zero-cost, browser, visualization, attribution,
+  licensing, redistribution, reliability, and update requirements. No
+  application source, dependency, API key, live integration, or test change
+  was made.
+- **EONET decision:** **APPROVED WITH CONDITIONS.** The v3 API is technically
+  suitable for global natural-event visualization. It has no documented API
+  authentication, CORS is verified with wildcard origin, and events/categories/
+  sources/layers/GeoJSON endpoints are available. Live response headers showed
+  a 60/min limit, but official docs did not document a quota. EONET's
+  disclaimer says metadata/services are visualization/general information only
+  and not official spatial/temporal extent. No explicit EONET API
+  redistribution licence was found. NASA Images and Media guidelines apply
+  to NASA images/media, not automatically to API metadata. Integration is
+  conditional on explicit display/reuse rights review, third-party
+  source/contributor rights review, preserved EONET/original-source links,
+  attribution/disclaimer, conservative caching, geometry validation, and no
+  emergency-warning authority claim.
+- **Weather decision:** **APPROVED WITH CONDITIONS** for a two-part candidate
+  architecture. MET Norway locationforecast is the viable zero-cost global
+  current/forecast candidate, subject to MET attribution, CC BY 4.0/NLOD
+  terms, unique User-Agent, request-cadence/caching, and forecast uncertainty.
+  NOAA/NWS is a US-only supplemental observations/forecast/alerts candidate,
+  subject to rechecking official disclaimer/terms, preserving attribution/
+  links, User-Agent identification, and US-only scope.
+- **Open-Meteo decision:** **INSUFFICIENT EVIDENCE.** The free API is
+  technically capable and no key is required, but its current official terms
+  explicitly limit the free API to non-commercial use. PULSE's intended
+  commercial/non-commercial status is unresolved, and D-12 does not assume
+  commercial use. A paid subscription is outside the zero-cost requirement.
+  Re-evaluate only after owner classification and confirmation that the
+  free tier remains available under current terms.
+- **Global severe-weather gap:** MET Norway locationforecast provides
+  current/forecast point data, not a global alert feed. The reviewed MET
+  metalerts URL was unavailable/404. NWS is US-only. P3-01 therefore does not
+  approve a global severe-weather-alert source.
+- **Consequences:** P3-02 may consider isolated adapters only after owner
+  review of these decisions. P3-02 must not begin as part of P3-01. EONET
+  display/reuse rights remain an explicit gate. Open-Meteo is not approved.
+  MET Norway and NWS remain candidates with conditions, not live integrations.
+
+## ADR-007: P3-02 provider scope and activation boundaries
+
+- **Status:** **ACCEPTED — roadmap clarification; implementation not started.**
+- **Date:** 2027-01-01.
+- **Context:** Owner explicitly selected MET Norway as PULSE's primary
+  global weather provider and clarified P3-02 provider/activation boundaries.
+- **Primary global weather provider:** MET Norway Locationforecast.
+  Zero-cost/no API key; unique User-Agent required. Preserve MET Norway
+  attribution and CC BY 4.0/NLOD conditions. Respect request cadence/caching.
+  Distinguish observations, model-derived current values, and forecasts.
+  Do not describe forecasts as official severe-weather alerts.
+- **NWS:** Deferred optional US-only supplemental provider. Recheck official
+  disclaimer/terms before any integration. NWS is not a P3-02 target.
+- **Open-Meteo:** Excluded under the current decision. Do not integrate the
+  free non-commercial-only API.
+- **EONET:** Retain conditional approval. P3-02 may implement adapter,
+  validation, normalization, fixture tests and UI presentation only under a
+  fail-closed publication boundary. Unrestricted public live display/
+  redistribution remains blocked pending explicit EONET metadata
+  display/reuse rights and third-party source/contributor rights. Conditional
+  approval does not grant publication rights.
+- **Global severe-weather alerts:** No approved global provider. Keep outside
+  P3-02 unless separately researched and approved.
+- **USGS:** P2-03 remains VERIFIED — WITH PUBLICATION RESTRICTION. Public live
+  USGS records remain blocked. P2-04 remains deferred and is not a P3-02
+  prerequisite.
+- **Consequences:** P3-02 scope is MET Norway primary global weather plus
+  EONET natural-event implementation under EONET's fail-closed publication
+  boundary. NWS remains deferred, Open-Meteo excluded, global alerts excluded,
+  and USGS public display blocked. P3-02 implementation requires explicit
+  owner start authorization.
+- **Master-specification conflict for owner review:** The master specification
+  still lists Open-Meteo in Version 1 and D-05 initially directs the owner to
+  confirm whether Open-Meteo's current license permits intended use.
+  P3-01 current supporting decision found the free API is explicitly
+  non-commercial-only and PULSE's commercial/non-commercial status is
+  unresolved, so current P3-02 scope excludes Open-Meteo. The master
+  specification is authoritative but this task did not modify it. Owner
+  approval is required before changing the master specification's Open-Meteo
+  wording or D-05 direction.
+
 ## ADR-003: Globe technology and Phase 1 visual architecture
 
 - **Status:** **P1-01 verified with bounded approvals; P1-03 separately
-  authorized and verified.**
+  authorized and verified; P1-04 IMPLEMENTED — NOT VERIFIED with desktop
+  verification owner accepted on 2026-12-31 and mobile verification deferred.**
 - **Date:** 2026-12-26.
 - **Owner review:** 2026-12-27.
 - **Context:** P1-01 compared the master specification's Globe.GL baseline
@@ -129,18 +331,22 @@ optional local AI, and PWA scope before their relevant implementation.
   versions, compatibility, license notices, and the dependency tree before
   adoption.
 - **Development approach:** Desktop-first development is approved. Mobile
-  usability remains a release requirement and must pass the first working
-  globe-selection milestone's physical-phone smoke test.
-- **Marker-method approval:** Provisionally use particle markers with custom
-  screen-space candidate picking and explicit disambiguation, based on desktop
-  evidence only. Keep the picker replaceable inside `GlobeView`; application
-  state remains authoritative for selected event identity. Do not arbitrarily
-  choose among exact-overlap events; offer an event chooser.
-- **Implementation approval:** On 2026-12-31 the owner separately approved
-  the bounded P1-03 neutral globe and fallback. That authorization did not
-  include event markers, picking, or later tasks. Reconsider the provisional
-  method if acceptance criteria fail or target-device evidence shows it is
-  unsuitable.
+  usability remains a final-release requirement. Dedicated mobile testing
+  and phone-specific correction occur in the later mobile phase.
+- **Marker-method approval:** The owner authorized P1-04 to use particle
+  markers with replaceable custom screen-space candidate picking and explicit
+  disambiguation. Keep the picker inside `GlobeView`; application state remains
+  authoritative for selected event identity. Do not arbitrarily choose among
+  exact-overlap events; offer an event chooser. Physical-phone verification
+  is deferred to the dedicated mobile phase.
+- **Implementation approval at P1-01 closeout:** Not granted at that time.
+  The owner separately authorized the bounded P1-03 implementation on
+  2026-12-31; that authorization did not include markers, picking, or P1-04.
+  The owner separately authorized P1-04 fixture-based event exploration on
+  2026-12-31. P1-04 implementation is complete. Desktop verification is
+  **VERIFIED — OWNER ACCEPTED** on 2026-12-31. Mobile verification is deferred.
+  Reconsider the method if acceptance criteria fail or
+  measured target-device tests show it is unsuitable.
 - **Proposed visual direction:** Keep the Earth dominant in a calm,
   dark-first intelligence interface. Use local fixture records only, with an
   explicit fixture label, category controls, event list/details, and a
@@ -209,10 +415,12 @@ intervals remain browser scheduling observations, not GPU timings.
 Globe.GL with `react-globe.gl` as the library baseline, provisionally approved
 particle markers with custom screen-space picking for desktop evaluation, and
 approved desktop-first development. The separate P1-03 implementation
-approval on 2026-12-31 did not authorize marker selection. The owner reports
-that the P1-03 globe works smoothly on a physical Android device; custom-picker
-mobile behavior remains unverified and mobile usability remains a release
-requirement.
+approval on 2026-12-31 did not authorize marker selection or P1-04.
+P1-04 was authorized on 2026-12-31 and is overall IMPLEMENTED — NOT VERIFIED.
+Desktop verification is **VERIFIED — OWNER ACCEPTED** on 2026-12-31.
+Mobile verification is deferred. The owner reports that the P1-03 globe
+works smoothly on a physical Android device; that report does not verify the
+custom picker. Mobile usability remains a release requirement.
 
 **Verified API behavior:** Globe.GL documents `pointsMerge(true)` as merging
 point meshes for rendering efficiency; its built-in point click and hover

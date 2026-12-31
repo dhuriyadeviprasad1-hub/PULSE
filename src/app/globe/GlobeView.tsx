@@ -3,11 +3,33 @@ import {
   Suspense,
   lazy,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import type { PulseEvent } from "../events/event";
+
+export type GlobeViewpoint = {
+  lat: number;
+  lng: number;
+  altitude: number;
+};
+
+export type RestoreRequest = {
+  id: number;
+  view: GlobeViewpoint;
+};
 
 const GlobeRenderer = lazy(() => import("./GlobeRenderer"));
+
+type GlobeViewProps = {
+  events: readonly PulseEvent[];
+  selectedEventId: string | null;
+  onSelectEvent: (eventId: string) => void;
+  onViewChange: (view: GlobeViewpoint) => void;
+  onRestoreComplete: (requestId: number) => void;
+  restoreRequest: RestoreRequest | null;
+};
 
 type GlobeFailureProps = {
   message: string;
@@ -27,7 +49,7 @@ function GlobeFailure({ message, onRetry }: GlobeFailureProps) {
         Retry globe
       </button>
       <p className="globe-fallback-note">
-        An accessible event list will be available in a later milestone.
+        The event list remains available alongside the globe.
       </p>
     </div>
   );
@@ -83,13 +105,113 @@ function supportsWebGL2() {
   }
 }
 
-export function GlobeView() {
+type MarkerChooserProps = {
+  events: readonly PulseEvent[];
+  onChoose: (eventId: string) => void;
+  onDismiss: () => void;
+};
+
+function MarkerChooser({ events, onChoose, onDismiss }: MarkerChooserProps) {
+  const firstOptionRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    firstOptionRef.current?.focus();
+  }, []);
+
+  return (
+    <div
+      className="marker-chooser-backdrop"
+      onClick={onDismiss}
+      role="presentation"
+    >
+      <section
+        aria-labelledby="marker-chooser-title"
+        aria-modal="true"
+        className="marker-chooser"
+        onClick={(event) => event.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            onDismiss();
+          } else if (event.key === "Tab") {
+            const buttons = Array.from(
+              event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                "button",
+              ),
+            );
+            const firstButton = buttons[0];
+            const lastButton = buttons.at(-1);
+            if (
+              event.shiftKey &&
+              event.target === firstButton &&
+              lastButton
+            ) {
+              event.preventDefault();
+              lastButton.focus();
+            } else if (
+              !event.shiftKey &&
+              event.target === lastButton &&
+              firstButton
+            ) {
+              event.preventDefault();
+              firstButton.focus();
+            }
+          }
+        }}
+        role="dialog"
+      >
+        <div className="panel-heading">
+          <h4 id="marker-chooser-title">Choose an overlapping event</h4>
+          <button
+            aria-label="Dismiss event chooser"
+            className="text-button"
+            onClick={onDismiss}
+            type="button"
+          >
+            Close
+          </button>
+        </div>
+        <p>Several fixture events are close together. Choose one to continue.</p>
+        <ul>
+          {events.map((event, index) => (
+            <li key={event.id}>
+              <button
+                className="chooser-option"
+                onClick={() => onChoose(event.id)}
+                ref={index === 0 ? firstOptionRef : undefined}
+                type="button"
+              >
+                <span>{event.title}</span>
+                <span>{event.locationName}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+export function GlobeView({
+  events,
+  selectedEventId,
+  onSelectEvent,
+  onViewChange,
+  onRestoreComplete,
+  restoreRequest,
+}: GlobeViewProps) {
   const [availability, setAvailability] =
     useState<Availability>("checking");
+  const [chooserEventIds, setChooserEventIds] = useState<string[] | null>(
+    null,
+  );
 
   useEffect(() => {
     setAvailability(supportsWebGL2() ? "available" : "unavailable");
   }, []);
+
+  useEffect(() => {
+    setChooserEventIds(null);
+  }, [events]);
 
   const retryWebGL = () => {
     setAvailability("checking");
@@ -109,7 +231,9 @@ export function GlobeView() {
       </h3>
       <div className="globe-toolbar">
         <p className="no-events" role="status">
-          No events
+          {events.length === 0
+            ? "No events"
+            : `${events.length} fixture events`}
         </p>
         <p className="globe-help" id="globe-help">
           Drag to rotate. Scroll or pinch to zoom.
@@ -136,11 +260,31 @@ export function GlobeView() {
                 </p>
               }
             >
-              <GlobeRenderer />
+              <GlobeRenderer
+                events={events}
+                onAmbiguousPick={setChooserEventIds}
+                onSelectEvent={onSelectEvent}
+                onRestoreComplete={onRestoreComplete}
+                onViewChange={onViewChange}
+                restoreRequest={restoreRequest}
+                selectedEventId={selectedEventId}
+              />
             </Suspense>
           </GlobeLoadBoundary>
         )}
       </div>
+      {chooserEventIds && (
+        <MarkerChooser
+          events={chooserEventIds
+            .map((eventId) => events.find((event) => event.id === eventId))
+            .filter((event): event is PulseEvent => event !== undefined)}
+          onChoose={(eventId) => {
+            onSelectEvent(eventId);
+            setChooserEventIds(null);
+          }}
+          onDismiss={() => setChooserEventIds(null)}
+        />
+      )}
     </section>
   );
 }

@@ -54,6 +54,23 @@ without explicit authorization.
 
 ## Technical discipline
 
+- **Desktop First. Mobile Later. implementation priority:** The master
+  specification is authoritative. Prioritize desktop/laptop UI,
+  globe quality, interactions, event exploration, and planned product
+  functionality until the complete planned product is implemented on the
+  laptop. Perform primary visual and functional verification on desktop.
+  Defer comprehensive mobile testing, mobile-specific polish, and phone
+  optimization to the dedicated later mobile phase.
+- **Do not abandon mobile compatibility:** Keep responsive layouts and
+  sensible breakpoints, touch-compatible controls where practical, keyboard
+  accessibility, and shared-component architecture that can serve mobile
+  without rebuilding the application. Do not introduce desktop-only
+  assumptions into shared components. Do not spend disproportionate time on
+  mobile layout optimization during ordinary feature development.
+- **Mobile issue handling:** Record known mobile issues. Do not claim mobile
+  picking or mobile compatibility is fully verified. Investigate and correct
+  dedicated mobile issues only in the later dedicated mobile phase unless
+  the same issue also affects desktop. Preserve existing desktop behavior.
 - Respect the zero-cost requirement. Do not add paid services, APIs,
   subscriptions, billing requirements, or infrastructure.
 - Before adopting dependencies or external providers, verify current official

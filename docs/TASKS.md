@@ -8,17 +8,40 @@ verification evidence are maintained in [PROGRESS.md](./PROGRESS.md).
 ## Status legend
 
 - `[x] VERIFIED`: acceptance criteria and relevant verification passed.
+- `[x] VERIFIED — WITH PUBLICATION RESTRICTION`: desktop integration/
+  lifecycle behavior is verified, while public live display remains blocked.
 - `[ ] IN PROGRESS`: actively being worked on; not yet complete.
 - `[ ] BLOCKED`: cannot proceed; blocker must be recorded in
   [PROGRESS.md](./PROGRESS.md).
-- `[ ] AWAITING APPROVAL`: research or proposal is prepared, but explicit
-  project-owner approval is required before the task can be verified or
-  implementation can proceed.
+- `[ ] IMPLEMENTED — NOT VERIFIED`: implementation exists, but required
+  acceptance evidence or owner review is still pending.
 - `[ ] NOT STARTED`: planned, not yet begun.
 
 Each task has a stable ID. Do not check a task as verified until its
 acceptance criteria and required verification pass. Future phases remain
 planned and are not design decisions.
+
+## Desktop-first roadmap policy
+
+- **Owner-approved strategy (2026-12-31):** Prioritize desktop/laptop UI,
+  globe quality, interactions, event exploration, and planned product
+  functionality until the complete planned product is implemented on the
+  laptop. Primary visual and functional verification is desktop-first.
+- Keep responsive layouts, sensible breakpoints, touch-compatible controls
+  where practical, keyboard accessibility, and shared components that can
+  serve mobile without rebuilding the application.
+- Defer comprehensive mobile testing, mobile-specific polish, phone
+  optimization, and dedicated mobile-only investigation/correction to a
+  later mobile reliability phase. Do not spend disproportionate time on
+  mobile layouts during ordinary feature development.
+- Existing mobile issue: the event overlap chooser appears briefly and
+  disappears automatically during touch interaction. Keep it documented;
+  defer dedicated investigation/correction unless it also affects desktop.
+  Existing desktop selection behavior remains preserved.
+- The master specification is authoritative. Its Desktop First. Mobile Later.
+  policy explicitly takes precedence over conflicting mobile-development
+  timing, milestone verification, and physical-device testing requirements
+  during desktop completion.
 
 ## Phase 0 — Discovery and project foundation
 
@@ -77,7 +100,9 @@ planned and are not design decisions.
   screen-space picking are provisionally approved for desktop evidence only.
   Desktop-first development is approved; mobile usability remains a release
   requirement. This is not approval to implement the library, globe, picker,
-  or full application architecture.
+  or full application architecture. The owner separately approved the bounded
+  P1-03 implementation on 2026-12-31; marker selection was not included in
+  that approval. The owner separately authorized P1-04 on 2026-12-31.
 - **Follow-up evidence:** The desktop marker-selection comparison is
   documented in [ADR-003](./DECISIONS.md#adr-003-globe-technology-and-phase-1-visual-architecture).
   Owner-reported Android results cover the built-in particle picker, not the
@@ -96,8 +121,9 @@ planned and are not design decisions.
   - The project owner explicitly approves or requests revision of the
     recommendation. **Verified:** the owner provisionally approved the
     library baseline and desktop-evidence-only marker method, and approved
-    desktop-first development on 2026-12-27. Mobile usability remains a release
-    requirement. The subsequent bounded P1-03 approval is recorded below.
+    desktop-first development on 2026-12-27. Mobile usability remains a
+    release requirement. The subsequent P1-03 approval is separately bounded
+    in that task.
 
 ### P1-02 — Verify Earth imagery and geographic asset choices
 
@@ -135,87 +161,337 @@ planned and are not design decisions.
   - Empty-data, WebGL-unavailable/context-loss, and reduced-motion behavior
     have a usable fallback.
   - Relevant behavior is tested without relying on live APIs.
-- **Evidence:** Automated and desktop-browser checks are recorded in
-  [PROGRESS.md](./PROGRESS.md). On 2026-12-31 the owner reported testing a
-  physical Android device through the Vite development server over local
-  Wi-Fi and observed that the globe works smoothly. No device model, browser,
-  scenario-level results, or measurements were reported. Broader cross-browser
-  and hardware QA remains outstanding.
+- **Evidence:** Automated checks and desktop/mobile-browser checks are
+  recorded in [PROGRESS.md](./PROGRESS.md). On 2026-12-31 the owner reported:
+  physical Android device tested; access through the Vite development server
+  over local Wi-Fi; observation that the globe works smoothly. No device
+  model, browser, individual scenario results, or measurements were reported.
+  Together with the recorded automated and desktop-browser evidence, the
+  acceptance criteria are satisfied. Broader cross-browser and hardware QA
+  remains outstanding.
 
 ### P1-04 — Add fixture-based event exploration
 
-- [ ] **NOT STARTED**
-- **Prerequisites:** P1-03.
+- [ ] **IMPLEMENTED — NOT VERIFIED**
+- **Status dimensions**
+  - **Implementation:** Implemented.
+  - **Desktop verification:** **VERIFIED — OWNER ACCEPTED** on 2026-12-31;
+    existing automated and desktop-browser evidence is preserved.
+  - **Mobile verification:** Deferred to the dedicated mobile phase.
+  - **Overall mobile/release readiness:** Incomplete.
+  - **Overall task status:** `IMPLEMENTED — NOT VERIFIED` because mobile
+    verification and final release readiness remain incomplete.
+- **Prerequisites:** P1-03; explicit owner approval granted on 2026-12-31.
+- **Scope:** Use clearly identified local fixtures only; no live provider
+  integration. Preserve the task's existing layer-visibility and filtering
+  behavior; a timeline is not included. Add no dependencies without separate
+  approval, and preserve P1-03 behavior without redesign or unrelated
+  refactoring.
 - **Done when:**
-  - Clearly identified local fixtures support marker rendering, layer
-    visibility, event selection, and an accessible event-list alternative.
-  - Selection, filtering, and details remain consistent for zero, one, and
-    many fixture events, including a usable mobile layout.
-  - The custom picker remains replaceable inside `GlobeView`; application
-    selection state is authoritative. Exact-overlap events remain explicitly
-    disambiguatable and are never selected arbitrarily.
+  - Clearly identified local fixtures cover zero, one, and multiple events.
+    Markers, existing layer visibility/filtering, selection, and event details
+    behave consistently without a live provider.
+  - An accessible keyboard- and touch-operable event list is outside
+    `GlobeView`, stays usable when WebGL is unavailable or lost, and
+    lets a list-row selection update the same event and details as a
+    globe-marker selection. Selecting an event gently focuses the globe;
+    closing its details restores the prior globe view and filter state.
+    Clear selection gracefully if the selected event is filtered out.
+  - Responsive/mobile-compatible architecture is preserved. The picker is
+    encapsulated and replaceable inside `GlobeView`; application state remains
+    authoritative for selected event identity. Routine mobile layout QA and
+    phone-specific refinement are deferred.
+  - Prefer a pure hit-testing function over projected marker screen positions.
+    Use CSS-pixel coordinates relative to the canvas; exclude far-side
+    markers, disable built-in click selection, and ignore picking while the
+    WebGL context is lost. Treat any pixel thresholds as tunable parameters,
+    not fixed requirements.
+  - Isolated markers select correctly. Dragged or cancelled gestures,
+    empty-space taps, and pinches select nothing. Close-but-distinct
+    candidates and exact overlaps open a chooser instead of selecting
+    arbitrarily; the chooser supports keyboard and touch and can be dismissed.
+  - Picking remains correct after resize, zoom, and WebGL context restoration.
   - Automated tests cover isolated selection, far-side exclusion, drag
-    suppression, exact-overlap chooser behavior, and synchronized selection
-    between the globe and event interface.
-  - Before proceeding beyond this first working globe-selection milestone, a
-    physical-phone smoke test is performed and its device, browser, scenarios,
-    results, and limitations are recorded. Desktop evidence alone is
-    insufficient to pass this gate.
+    suppression, chooser behavior for close candidates and exact overlaps,
+    empty-space and gesture cases, and synchronized selection between the
+    globe, event list, and details. Verify picking after resize, zoom, and
+    context restoration.
+  - Manual desktop interaction testing passes. Desktop acceptance is
+    sufficient for subsequent desktop milestones. Physical-phone tap
+    verification is deferred to the dedicated mobile phase.
+- **Evidence so far (2026-12-31):** `npm test` passed (3 files, 25 tests);
+  lint, typecheck, build, and `git diff --check` passed. The build emitted the
+  expected >500 kB globe-chunk warning (2,081.29 kB minified / 585.48 kB
+  gzip). Integrated-browser checks passed for list selection/details,
+  overlapping-marker chooser and keyboard dismissal, selection clearing
+  after hiding a category, drag suppression, failed-chunk fallback/retry with
+  the event list available, WebGL context loss/restoration with six fixture
+  rows available throughout, and the 390px responsive layout. No external
+  runtime resource URLs were observed. Desktop interaction evidence exists,
+  but final desktop owner review is pending. Mobile verification is deferred,
+  so overall mobile/release readiness is incomplete and this task is not
+  VERIFIED. The forced restoration
+  emitted WebGL `INVALID_OPERATION` resource-delete warnings in the integrated
+  browser, without observable rendering or picking failure; monitor on target
+  browsers.
+- **Desktop acceptance (2026-12-31):** Owner accepted the P1-04 desktop
+  acceptance gate after the read-only review. Desktop acceptance does not
+  mark P1-04 fully verified or complete mobile/release readiness.
 
 ## Phase 2 — USGS earthquakes
 
 ### P2-01 — Verify the USGS integration contract
 
-- [ ] **NOT STARTED**
-- **Prerequisites:** P1-04.
+- [x] **VERIFIED**
+- **Prerequisites:** P1-04 implementation and desktop acceptance.
+- **Owner acceptance:** P1-04 desktop gate accepted on 2026-12-31.
+- **Decision (2026-12-31):** APPROVED WITH CONDITIONS for the official
+  `all_day.geojson` summary feed. Use this feed for the MVP display integration.
+  FDSN custom query remains deferred to a later task unless a later
+  acceptance criterion requires it.
+- **Evidence:** Current official FDSN API and GeoJSON feed documentation,
+  ComCat event terms, live response headers, live GeoJSON samples, and the
+  current official USGS Copyrights and Credits policy were reviewed on
+  2026-12-31. The direct USGS copyright page returned HTTP 403 from this
+  environment; its official content was retrieved through a text-rendering
+  proxy and the official URL is still recorded. The Feed Lifecycle Policy
+  URL linked by the feed documentation returned HTTP 404; the feed docs
+  themselves state all summary feeds update every minute and live headers
+  showed `Cache-Control: public, max-age=60`.
+- **Conditions:** Preserve USGS attribution and source links. Preserve
+  contributor/network identity where available (`net`, `sources`, `ids`).
+  Link to the original USGS event page. USGS public-domain guidance applies
+  to USGS-authored or produced material; it does not establish blanket
+  public-domain status for every third-party contribution included in ComCat.
+  PULSE public display of event information is itself a form of reuse.
+  Contributor-rights review must cover public display, redistribution, and
+  reuse whether or not PULSE is commercial. USGS public-domain status is
+  specifically stated for the United States; international reuse may require
+  additional rights consideration. Do not imply that all ComCat records have
+  been independently cleared for unrestricted worldwide reuse.
+- **Known limitation:** No explicit request quota or rate limit was found in
+  the current official docs. The FDSN `limit` parameter is capped at 20,000;
+  time/area limits are described as evaluated but not enforced yet and may
+  be rejected in the future. Use conservative refresh and timeout behavior.
 - **Done when:**
   - Current official feed documentation, schema, access, CORS, licensing,
     attribution, quotas, caching, latency, and limitations are verified.
   - The provider approval record and implementation decision are documented
     before integration.
+- **Evidence record:** Full provider approval record and implementation
+  decision are in [DATA_SOURCES.md](./DATA_SOURCES.md), with the decision
+  rationale in [DECISIONS.md](./DECISIONS.md).
 
 ### P2-02 — Implement and test the USGS adapter
 
-- [ ] **NOT STARTED**
+- [x] **VERIFIED**
 - **Prerequisites:** P2-01.
+- **Evidence (2026-12-31):** Added a provider-isolated USGS adapter for the
+  approved `all_day.geojson` endpoint. It validates GeoJSON, skips malformed
+  features without crashing valid records, normalizes supported fields into
+  the shared `PulseEvent` model, preserves original source identity/links,
+  contributor/network identity (`net`, `sources`, `ids`), timestamps,
+  magnitude/depth units, status, and attribution boundary metadata.
+- **Error behavior:** Typed errors distinguish HTTP, invalid JSON, invalid
+  GeoJSON, network, timeout, and aborted requests. Legitimate empty
+  FeatureCollections return an empty successful result; failed requests do
+  not become empty success.
+- **Caching behavior:** In-memory adapter cache honors `Cache-Control`
+  `max-age`, `no-cache`, `no-store`, `Last-Modified`, and ETag validators. Fresh cache
+  entries avoid repeat requests; stale entries send validators and 304
+  responses reuse cached events. A 304 without cache is an error.
+- **Public-display boundary:** Adapter output carries
+  `rightsBoundary: CONDITIONAL_CONTRIBUTOR_REVIEW`. No UI activation or
+  unrestricted public-display behavior was added. P2-03 must enforce the
+  contributor-rights boundary before public display.
+- **Verification:** `npm test -- --run` passed 4 files/35 tests; lint,
+  typecheck, production build, and `git diff --check` passed. Live USGS
+  integration was not performed by P2-02; P2-01 live contract probes remain
+  the live-service evidence.
 - **Done when:**
   - Validated USGS records normalize to the shared event model with source
     identity, timestamps, units, and links preserved.
   - Missing or malformed values are not fabricated.
   - Deterministic fixtures cover parsing, validation, normalization, and
     relevant edge cases.
+- **Evidence record:** Adapter and deterministic fixtures/tests are under
+  `src/app/data/usgs`; shared event model fields are in
+  `src/app/events/event.ts`.
 
 ### P2-03 — Integrate earthquake presentation and resilience
 
-- [ ] **NOT STARTED**
-- **Prerequisites:** P2-02 and P1-04.
+- [x] **VERIFIED — WITH PUBLICATION RESTRICTION**
+- **Prerequisites:** P2-02 and P1-04 desktop acceptance.
+- **Status meaning:** Desktop USGS integration/lifecycle behavior and
+  fail-closed rights enforcement are verified. This status does not approve
+  unrestricted live public USGS earthquake display or contributor rights.
+- **Owner desktop acceptance (2027-01-01):** Owner physically tested the
+  desktop application and confirmed live USGS retrieval, correct
+  rights-pending status, manual refresh, record-count updates after refresh,
+  live checkbox disabled under the default `NO_PUBLICATION` policy, fixture
+  earthquake markers remaining visible, fixture marker selection, and fixture
+  event details. No additional live functionality was verified.
+- **Evidence (2026-12-31):** Added application-side USGS lifecycle,
+  fail-closed publication policy, live/fixture event merging, live USGS status
+  panel, refresh control, source attribution/link presentation, and live
+  event details metadata. Live public display remains blocked because no
+  ComCat record has an explicit documented rights approval.
+- **Rights boundary:** Default policy is `NO_PUBLICATION`. Conditional
+  contributor-review records are not presented. Missing/unknown rights status
+  fails closed. An explicit approval policy path is independently tested but
+  no production allowlist was invented.
+- **Lifecycle:** Initial loading, successful retrieval, valid empty feed,
+  network/HTTP/invalid/timeout/abort errors, refresh, stale last-success
+  indication, overlapping/outdated request protection, cleanup, and
+  last-success retrieval timestamp are implemented.
+- **Verification:** P2-03 App/policy/lifecycle tests passed 28/28 targeted.
+  `npm run typecheck`, lint, build, and `git diff --check` passed. Final full
+  suite passed 53/53. The existing GlobeRenderer lazy-loading test was
+  independently repeated 3/3. Prior full-suite repeated runs passed 2/2 before
+  the default-adapter fix; after the fix, two full-suite attempts produced
+  51/52 because the existing lazy-loading test timed out, then the final full
+  suite passed 53/53. Prior transient failures were environment/resource
+  contention during lazy module startup, not a production regression. A desktop browser
+  check remains unavailable because the current browser environment timed out
+  navigation and showed a blank page. Owner desktop verification above
+  supplies the explicitly confirmed desktop evidence.
 - **Done when:**
-  - Earthquake markers, feed/details, attribution, refresh/freshness, cache,
-    and provider error states use the adapter.
-  - Provider failure does not crash unrelated UI, and stale data is labeled.
-  - Relevant integration and user-flow tests pass independently of live USGS.
+  - **A. Desktop integration acceptance:** Feed retrieval, refresh/lifecycle,
+    loading/empty/error/stale/rights-pending states, source attribution,
+    provenance preservation, fail-closed publication enforcement, existing
+    fixture globe/list/selection/details behavior, automated tests, and owner
+    desktop verification pass.
+  - **B. Public publication acceptance:** Not satisfied and deferred. Requires
+    documented contributor-rights review, evidence supporting reuse/publication,
+    an explicitly authorized source-specific approval mechanism, and
+    applicable attribution/licensing conditions.
+- **Publication boundary:** Public publication acceptance does not prevent
+  closure of desktop integration acceptance. Default `NO_PUBLICATION`
+  remains fail-closed. No unapproved live record reaches public UI.
+- **Remaining:** P2-04 rights-review/publication follow-up may proceed only
+  with external evidence and explicit source-specific approval. It is not a
+  prerequisite for P3-01.
+- **Default-adapter regression fix:** The default `usgsAdapter` is now a
+  module-level stable adapter. Previously, the default parameter created a
+  new adapter on every App render, changing the hook dependency and causing
+  maximum-update-depth in the live-enabled browser. A regression test asserts
+  default adapter creation does not recur across rerenders.
+
+## Deferred rights follow-up
+
+### P2-04 — Review USGS contributor publication rights
+
+- [ ] **DEFERRED**
+- **Prerequisites:** P2-03 verified with publication restriction; external
+  contributor-rights evidence available.
+- **Scope:** Determine whether any specific ComCat contributor record or
+  source can be explicitly approved for public display/reuse. This milestone
+  does not assume approval, invent an allowlist, or weaken the default policy.
+- **Done when:**
+  - Applicable contributor/source rights evidence is documented.
+  - Public display and redistribution scope are explicitly authorized.
+  - Attribution/licensing conditions are recorded.
+  - A source-specific approval mechanism is documented and tested.
+  - Public display activation remains disabled until this milestone is
+    explicitly approved.
+- **Roadmap position:** Deferred follow-up, not a prerequisite for P3-01.
 
 ## Phase 3 — NASA EONET and weather
 
 ### P3-01 — Verify EONET and weather source requirements
 
-- [ ] **NOT STARTED**
+- [x] **VERIFIED — research/approval only**
 - **Prerequisites:** P2-03.
 - **Done when:**
   - Current official terms, schemas, access, quotas, CORS, licensing,
     attribution, and caching are documented separately for each candidate.
   - Weather is not approved unless its terms support the intended use.
+- **Completion evidence (2027-01-01):**
+  - NASA EONET: **APPROVED WITH CONDITIONS** for technical global
+    natural-event visualization. Explicit display/reuse rights review,
+    third-party source/contributor rights review, attribution, original
+    source links, visualization/general-information disclaimer, geometry
+    validation, and conservative caching/fallback remain gates.
+  - Weather: **APPROVED WITH CONDITIONS** for MET Norway locationforecast
+    global current/forecast plus NOAA/NWS US-only supplemental
+    observations/forecast/alerts. Open-Meteo: **INSUFFICIENT EVIDENCE**
+    because the free API is non-commercial-only and PULSE's
+    commercial/non-commercial status is unresolved. A paid subscription
+    is outside zero-cost.
+  - Global severe-weather alerts remain unresolved; MET Norway
+    locationforecast is not an alert feed and NWS is US-only.
+  - Official URLs, verified live behavior, assumptions, unresolved questions,
+    caching, quotas, CORS, licensing, attribution, and reliability are
+    recorded in `docs/DATA_SOURCES.md` and `docs/DECISIONS.md`.
+  - No application source, test, dependency, API key, live integration, or
+    P3-02 implementation work occurred.
+  - P2-03 publication restriction remains intact. P2-04 remains deferred and
+    was not a P3-01 prerequisite.
 
 ### P3-02 — Add natural-event and weather layers
 
 - [ ] **NOT STARTED**
 - **Prerequisites:** P3-01 and P2-03.
+- **Owner authorization:** P3-02 implementation requires explicit owner
+  authorization after the scope below has been reviewed. The current
+  documentation clarification does not begin implementation.
+- **Provider scope:**
+  - MET Norway Locationforecast is the primary global weather provider.
+  - NASA EONET remains conditionally approved for natural-event visualization,
+    but its public display/reuse rights remain unresolved.
+  - NOAA/NWS is deferred as an optional US-only supplemental provider.
+    Recheck official disclaimer/terms before any integration.
+  - Open-Meteo is excluded under the current decision because its free API is
+    non-commercial-only and PULSE's commercial/non-commercial status is
+    unresolved.
+  - No global severe-weather alert provider is approved; global alerts remain
+    outside P3-02.
+- **Implementation versus activation:**
+  - P3-02 may implement MET Norway adapters, validation/normalization,
+    caching, refresh, independent failure handling, fixture tests, and UI
+    layers/details for the primary global weather role.
+  - MET Norway live public activation is permitted only when the current
+    official terms are rechecked immediately before implementation and all
+    conditions are met: MET Norway attribution, CC BY 4.0/NLOD conditions,
+    unique User-Agent, request cadence/caching, and honest forecast/current/
+    model-derived distinctions.
+  - P3-02 may implement EONET adapter/validation/normalization/fixture tests
+    and UI presentation only under a fail-closed publication boundary.
+    Unrestricted public live display or redistribution remains blocked until
+    EONET metadata display/reuse rights and third-party source/contributor
+    rights are explicitly resolved. Conditional approval does not grant
+    publication rights.
+  - NWS remains optional/deferred and is not a P3-02 implementation target.
+  - Open-Meteo is not an implementation target.
+- **Required behavior:**
+  - Approved providers use isolated adapters and validated normalized data.
+  - Missing or complex geometry is handled honestly; no coordinates are
+    invented.
+  - Weather observations, model-derived current values, and forecasts are
+    clearly distinguished with units and timestamps.
+  - Provider refresh/caching respects official cadence, limits, cache headers,
+    and request-cadence rules.
+  - Provider failures are isolated; one provider's failure does not break
+    unrelated providers or the fixture/globe interface.
+  - Fixture-based tests cover valid, missing, malformed, and failure cases.
+  - UI layers and details show source attribution/original links, units,
+    timestamps, current/forecast/model-derived labels, and known limitations.
 - **Done when:**
   - Approved providers use isolated adapters and validated normalized data.
   - Missing or complex geometry is handled honestly.
   - Weather observations, model-derived values, and forecasts are clearly
     distinguished with units and timestamps.
   - Providers can fail independently and use fixture-based tests.
+- **Explicit exclusions:**
+  - No Open-Meteo integration.
+  - No NWS integration during P3-02; optional NWS remains deferred.
+  - No global severe-weather alert provider or alert claim.
+  - No unrestricted public live EONET display or redistribution.
+  - No public live USGS record activation; P2-03 publication restriction
+    remains intact.
+  - No P2-04 rights review or activation; P2-04 remains deferred and is not
+    a P3-02 prerequisite.
+  - No P3-02 implementation begins as part of this documentation task.
 
 ## Phase 4 — News
 
@@ -296,15 +572,17 @@ planned and are not design decisions.
 
 ## Phase 7 — Polish, hardening, and deployment
 
-### P7-01 — Complete accessibility, performance, and reliability review
+### P7-01 — Complete desktop accessibility, performance, and reliability review
 
 - [ ] **NOT STARTED**
-- **Prerequisites:** Product features intended for the first release are
-  implemented.
+- **Prerequisites:** Complete planned desktop product accepted.
 - **Done when:**
-  - The master specification's browser, device, keyboard, reduced-motion,
-    offline, provider-failure, empty-data, and representative-volume checks
-    are performed and issues are resolved or documented.
+  - The master specification's desktop browser, laptop, keyboard,
+    reduced-motion, offline, provider-failure, empty-data, and
+    representative-volume checks are performed and issues are resolved or
+    documented.
+  - Dedicated mobile testing and phone-specific correction remain deferred
+    to M-01/M-02.
   - Performance claims are based on measurements, not assumptions.
 
 ### P7-02 — Verify a zero-cost deployment path
@@ -320,10 +598,41 @@ planned and are not design decisions.
 ### P7-03 — Review release readiness
 
 - [ ] **NOT STARTED**
-- **Prerequisites:** P7-01 and P7-02.
+- **Prerequisites:** P7-01, P7-02, M-01, and M-02.
 - **Done when:**
   - Mandatory first-public-release acceptance criteria in the master
-    specification are checked against evidence.
+    specification, including mobile behavior, are checked against evidence.
   - Known limitations, provider terms, attribution, and deployment
     instructions are documented.
   - No unresolved critical security or data-integrity issue remains.
+
+## Later dedicated mobile reliability phase
+
+This phase is deferred until the complete planned product is implemented on
+the laptop. It does not remove the master specification's mobile compatibility
+and release requirements.
+
+### M-01 — Mobile adaptation and physical-device verification
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** Complete planned desktop product accepted; P7-01 and
+  P7-02 complete; explicit owner authorization to begin the dedicated mobile
+  phase.
+- **Done when:**
+  - Representative physical phones and browsers are tested for responsive
+    layouts, touch controls, keyboard/accessibility behavior, globe
+    interaction, event selection, chooser behavior, and fallback/recovery.
+  - Actual device, browser, scenarios, results, and limitations are recorded.
+  - Mobile-only issues are resolved or documented with remaining limitations.
+
+### M-02 — Mobile polish and regression protection
+
+- [ ] **NOT STARTED**
+- **Prerequisites:** M-01.
+- **Done when:**
+  - Dedicated mobile layout/polish issues are resolved without weakening
+    shared-component architecture or desktop behavior.
+  - The event overlap chooser touch issue is investigated and corrected or
+    documented as a remaining limitation.
+  - Automated/regression checks cover the corrected mobile behavior where
+    practical.

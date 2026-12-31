@@ -10,15 +10,17 @@ details, timelines, and links to original sources.
 Planned areas include earthquakes, natural hazards, selected weather
 conditions, geolocated news and reported events, spaceflight launches, and,
 where reliable public data is available, internet measurement indicators.
-These are project goals, not implemented features. The current application
-is only an initial shell: no live data, globe, or event features are
-implemented. PULSE is not an emergency warning authority or a guaranteed
+These are project goals, not live integrations. The current application uses
+deterministic local fixtures with an interactive globe, category layers, an
+accessible event list, and event details. No live data providers are
+connected. PULSE is not an emergency warning authority or a guaranteed
 real-time surveillance system.
 
 ## Project status
 
-The Phase 0 application foundation has been established. Product features
-remain unimplemented.
+The Phase 0 foundation and P1-03 neutral globe are verified. P1-04 fixture
+exploration is implemented but remains unverified pending a physical-phone
+tap test. Broader browser and hardware QA remains outstanding.
 
 The authoritative product and engineering requirements are in the
 [PULSE master specification](./PULSE_MASTER_SPEC.md). Read it before making
@@ -66,9 +68,10 @@ Vite prints the local development URL when the server starts.
 | `npm run typecheck` | Run strict TypeScript checking. |
 | `npm test` | Run the automated tests once. |
 
-The current tests cover the application landmark, PULSE identity and tagline,
-and the non-live development placeholder. They do not cover future data,
-globe, or end-to-end behavior.
+The current tests cover fixture states, marker hit testing and gesture
+suppression, chooser interaction, selection synchronization, filtering,
+context-loss fallback, and picking with refreshed projections. No live API
+or provider behavior is tested.
 
 ## Project documentation
 
