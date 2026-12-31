@@ -1,3 +1,5 @@
+import { GlobeView } from "./globe/GlobeView";
+
 export function App() {
   return (
     <div className="app-shell">
@@ -14,31 +16,18 @@ export function App() {
         <p className="platform-label">GLOBAL AWARENESS PLATFORM</p>
       </header>
 
-      <main className="landing" aria-labelledby="landing-title">
-        <div className="landing-content">
+      <main className="globe-main" aria-labelledby="globe-title">
+        <div className="globe-intro">
           <p className="eyebrow">
             <span className="eyebrow-mark" aria-hidden="true" />
             A clearer view of our changing world
           </p>
-          <h2 id="landing-title">See the world in context.</h2>
+          <h2 id="globe-title">See the world in context.</h2>
           <p className="introduction">
-            PULSE is being built to help explore meaningful events across our
-            planet, with clear links to the sources behind them.
+            Explore a neutral view of Earth. Event data is not connected yet.
           </p>
-
-          <div className="development-card">
-            <span className="status-indicator" aria-hidden="true" />
-            <div>
-              <p className="status-title" role="status">
-                Under development
-              </p>
-              <p className="status-description">
-                The application foundation is underway. No live data is
-                connected.
-              </p>
-            </div>
-          </div>
         </div>
+        <GlobeView />
       </main>
 
       <footer className="footer">

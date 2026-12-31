@@ -3,6 +3,12 @@
 Notable repository changes are recorded here in reverse chronological order.
 Application features will be listed only after they are implemented.
 
+## [Unreleased] - 2026-12-31
+
+- Verified the bounded P1-03 neutral globe and fallback after the owner
+  reported physical Android testing through the Vite development server over
+  local Wi-Fi and observed that the globe works smoothly.
+
 ## [Unreleased] - 2026-12-27
 
 - Recorded provisional approval of the Globe.GL/`react-globe.gl` baseline and

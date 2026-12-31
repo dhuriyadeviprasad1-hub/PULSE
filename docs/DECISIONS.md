@@ -98,8 +98,8 @@ optional local AI, and PWA scope before their relevant implementation.
 
 ## ADR-003: Globe technology and Phase 1 visual architecture
 
-- **Status:** **P1-01 verified with bounded approvals; implementation not
-  approved.**
+- **Status:** **P1-01 verified with bounded approvals; P1-03 separately
+  authorized and verified.**
 - **Date:** 2026-12-26.
 - **Owner review:** 2026-12-27.
 - **Context:** P1-01 compared the master specification's Globe.GL baseline
@@ -136,10 +136,11 @@ optional local AI, and PWA scope before their relevant implementation.
   evidence only. Keep the picker replaceable inside `GlobeView`; application
   state remains authoritative for selected event identity. Do not arbitrarily
   choose among exact-overlap events; offer an event chooser.
-- **Implementation approval:** Not granted. Do not add the globe dependency or
-  implement the globe/picker until the owner separately authorizes
-  implementation. Reconsider the provisional method if acceptance criteria
-  fail or measured target-device tests show it is unsuitable.
+- **Implementation approval:** On 2026-12-31 the owner separately approved
+  the bounded P1-03 neutral globe and fallback. That authorization did not
+  include event markers, picking, or later tasks. Reconsider the provisional
+  method if acceptance criteria fail or target-device evidence shows it is
+  unsuitable.
 - **Proposed visual direction:** Keep the Earth dominant in a calm,
   dark-first intelligence interface. Use local fixture records only, with an
   explicit fixture label, category controls, event list/details, and a
@@ -207,8 +208,11 @@ intervals remain browser scheduling observations, not GPU timings.
 **Approval boundary:** On 2026-12-27 the project owner provisionally approved
 Globe.GL with `react-globe.gl` as the library baseline, provisionally approved
 particle markers with custom screen-space picking for desktop evaluation, and
-approved desktop-first development. This is not implementation approval, and
-mobile usability remains a release requirement and unverified.
+approved desktop-first development. The separate P1-03 implementation
+approval on 2026-12-31 did not authorize marker selection. The owner reports
+that the P1-03 globe works smoothly on a physical Android device; custom-picker
+mobile behavior remains unverified and mobile usability remains a release
+requirement.
 
 **Verified API behavior:** Globe.GL documents `pointsMerge(true)` as merging
 point meshes for rendering efficiency; its built-in point click and hover

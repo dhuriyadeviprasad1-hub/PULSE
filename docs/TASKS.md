@@ -97,7 +97,7 @@ planned and are not design decisions.
     recommendation. **Verified:** the owner provisionally approved the
     library baseline and desktop-evidence-only marker method, and approved
     desktop-first development on 2026-12-27. Mobile usability remains a release
-    requirement; implementation remains separately unauthorized.
+    requirement. The subsequent bounded P1-03 approval is recorded below.
 
 ### P1-02 — Verify Earth imagery and geographic asset choices
 
@@ -121,14 +121,26 @@ planned and are not design decisions.
 
 ### P1-03 — Implement the globe and its fallback
 
-- [ ] **NOT STARTED**
+- [x] **VERIFIED**
 - **Prerequisites:** P1-01 and P1-02, plus separate explicit owner approval
   to begin application implementation.
+- **Owner approval (2026-12-31):** Implement only the neutral globe, its
+  controls, resizing, reduced-motion and empty-data behavior, plus WebGL,
+  context-loss, and globe-bundle fallbacks. Use the pinned Globe.GL packages
+  and local/procedural assets. Event markers, screen-space picking, feeds,
+  providers, event details, dashboard functionality, P1-04, and later tasks
+  are excluded.
 - **Done when:**
   - The neutral globe supports drag, zoom, reset, and responsive resizing.
   - Empty-data, WebGL-unavailable/context-loss, and reduced-motion behavior
     have a usable fallback.
   - Relevant behavior is tested without relying on live APIs.
+- **Evidence:** Automated and desktop-browser checks are recorded in
+  [PROGRESS.md](./PROGRESS.md). On 2026-12-31 the owner reported testing a
+  physical Android device through the Vite development server over local
+  Wi-Fi and observed that the globe works smoothly. No device model, browser,
+  scenario-level results, or measurements were reported. Broader cross-browser
+  and hardware QA remains outstanding.
 
 ### P1-04 — Add fixture-based event exploration
 
