@@ -156,6 +156,50 @@ scaffolded.
   with unrestricted public live display/redistribution blocked. NWS is
   optional US-only supplemental/deferred. Open-Meteo is excluded. Global
   severe-weather alerts are excluded. P3-02 implementation has not started.
+- GQ-01 is an owner-approved supporting roadmap milestone before P3-02
+  implementation. It is not a new numbered phase. GQ-01A will verify the
+  existing `GlobeView`/`GlobeRenderer` boundary and change it only for genuine
+  application-to-renderer coupling problems. GQ-01B/C will explore and then
+  implement a selected realistic Earth appearance using Globe.GL; GQ-01D
+  improves marker quality; GQ-01E refines the desktop UI; GQ-01F defines
+  acceptance. Owner visual selection is required before GQ-01C. P3-02 remains
+  deferred until GQ-01 acceptance.
+- GQ-01A audit completed on 2027-01-01. Current App code has no Globe.GL
+  import or renderer-specific implementation dependency. `GlobeView` owns
+  lazy loading, WebGL availability/error handling, the overlap chooser, and
+  stable application-facing props/callbacks. `GlobeRenderer` owns Globe.GL
+  rendering, Earth material, camera controls, marker projection, and
+  renderer-specific pointer integration. Pure picking and gesture logic is
+  independent of Globe.GL. Camera focus/restoration remains inside the globe
+  module. No genuine application-to-renderer coupling problem required a
+  source correction. Direct camera focus/restoration assertions remain a
+  GQ-01F test gap; existing tests cover selection/picking/context-loss/resize
+  behavior.
+- GQ-01B Concept B Cinematic Intelligence prototype completed on 2027-01-01
+  as an owner-review prototype, not final implementation or acceptance.
+  The prototype keeps the existing `GlobeView`/`GlobeRenderer` boundary and
+  uses the existing Globe.GL/`react-globe.gl` renderer. The local
+  `earth-cinematic.jpg` asset is a 4096×2048 equirectangular JPEG generated
+  from public-domain Natural Earth 50m land geometry with procedural dark
+  ocean, land/terrain colour, and controlled lighting. The asset is local;
+  no runtime external asset request is introduced. The current renderer
+  sets a dark canvas background, controlled blue atmosphere, directional
+  light position, and MeshPhong shininess. The NASA two-hemisphere inverse
+  projection was rejected for the prototype because it showed an unacceptable
+  edge/seam artifact at the current initial longitude. Bundled Globe.GL
+  example images were rejected because package code licensing did not
+  establish image provenance or redistribution rights. GQ-01C remains
+  blocked until explicit owner prototype approval.
+- The exact owner-authorized NASA September 2004 Blue Marble Next Generation
+  topography/bathymetry JPEG is now stored locally as
+  `earth-nasa-september-2004.jpg` and referenced by the existing
+  `GlobeRenderer` surface texture prop. The file is valid baseline JPEG,
+  5400×2700, 2,402,871 bytes, SHA-256
+  `4c6723e79dc7c1bdb8c193cdf8f946b10b9407bc9fd1164cdf5e75d0aa79ad3b`.
+  Only the texture reference changed; existing lighting, atmosphere, camera,
+  markers, UI and renderer settings remain unchanged.
+- Future multiple globe appearances/user preference is a deferred enhancement.
+  GQ-01B does not implement an appearance switching system or selector.
 - See [DECISIONS.md](./DECISIONS.md) for stack compatibility evidence and
   alternatives.
 

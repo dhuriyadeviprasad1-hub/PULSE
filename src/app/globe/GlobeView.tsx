@@ -230,14 +230,13 @@ export function GlobeView({
         Interactive Earth globe
       </h3>
       <div className="globe-toolbar">
-        <p className="no-events" role="status">
-          {events.length === 0
-            ? "No events"
-            : `${events.length} fixture events`}
-        </p>
-        <p className="globe-help" id="globe-help">
-          Drag to rotate. Scroll or pinch to zoom.
-        </p>
+        <details className="globe-help" id="globe-help">
+          <summary>Interaction help</summary>
+          <p>
+            Drag to rotate. Scroll or pinch to zoom. Use the event list for
+            keyboard access to every event.
+          </p>
+        </details>
       </div>
       <div className="globe-stage">
         {availability === "checking" && (

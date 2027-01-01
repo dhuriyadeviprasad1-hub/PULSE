@@ -34,7 +34,8 @@ strategy; mobile usability remains a final-release requirement.
 | P2-03 USGS desktop integration | VERIFIED — WITH PUBLICATION RESTRICTION | Desktop lifecycle/UI/policy integration verified. Owner confirmed live retrieval, rights-pending, refresh/count updates, disabled checkbox, fixture markers/selection/details. Public live display remains blocked. |
 | P2-04 USGS contributor publication rights | DEFERRED | External evidence and source-specific approval required. Not a P3-01 prerequisite. |
 | P3-01 EONET/weather source requirements | VERIFIED — RESEARCH/APPROVAL ONLY | EONET APPROVED WITH CONDITIONS for technical visualization. MET Norway global current/forecast plus NWS US-only supplemental weather APPROVED WITH CONDITIONS. Open-Meteo INSUFFICIENT EVIDENCE. Global severe-weather alerts remain unresolved. |
-| P3-02 Add natural-event and weather layers | NOT STARTED | MET Norway is the selected primary global weather provider. EONET remains conditionally approved with public live display/redistribution blocked. NWS is optional US-only supplemental/deferred. Open-Meteo excluded. Global severe-weather alerts excluded. |
+| GQ-01 Globe and UI Visual Quality | IN PROGRESS | Owner-approved supporting roadmap addition before P3-02 implementation. GQ-01A audit complete; no source correction required. GQ-01B Concept B prototype implemented — not verified; exact NASA September 2004 texture now local; owner visual review pending. GQ-01C requires explicit prototype approval. P3-02 remains deferred until GQ-01 acceptance. |
+| P3-02 Add natural-event and weather layers | NOT STARTED — DEFERRED UNTIL GQ-01 ACCEPTANCE | MET Norway is the selected primary global weather provider. EONET remains conditionally approved with public live display/redistribution blocked. NWS is optional US-only supplemental/deferred. Open-Meteo excluded. Global severe-weather alerts excluded. |
 | Remaining product features | NOT STARTED | Live providers, timeline, search, and later dashboard functionality are not implemented. |
 
 **Outstanding mobile issue:** The event overlap chooser appears briefly and
@@ -72,9 +73,25 @@ Open-Meteo remains insufficient evidence because its free API is
 non-commercial-only and PULSE's commercial/non-commercial status is
 unresolved. Global severe-weather alerts remain unresolved. P3-02 is not
 started.
+GQ-01 is an owner-approved supporting roadmap milestone, not a new numbered
+phase. It is placed before P3-02 implementation and is IN PROGRESS.
+GQ-01A is VERIFIED — AUDIT COMPLETE: current repository inspection found no
+genuine application-to-renderer coupling problem requiring a code correction.
+GQ-01B Concept B Cinematic Intelligence prototype is IMPLEMENTED — NOT
+VERIFIED and ready for owner visual review. The exact owner-authorized NASA
+September 2004 Blue Marble Next Generation topography/bathymetry JPEG now
+replaces the procedural Natural Earth texture reference. The local file is
+5400×2700, 2,402,871 bytes, SHA-256
+`4c6723e79dc7c1bdb8c193cdf8f946b10b9407bc9fd1164cdf5e75d0aa79ad3b`.
+Existing lighting, atmosphere, camera, markers and UI remain unchanged.
+GQ-01C requires explicit owner prototype approval; GQ-01D improves event
+markers; GQ-01E refines the desktop console design system; GQ-01F defines
+acceptance. P3-02 implementation stays on hold until GQ-01 acceptance, with
+explicit owner start authorization still required.
+
 P3-02 scope is now documented: MET Norway is the primary global weather
 provider; EONET may be implemented under a fail-closed publication boundary
 but unrestricted public live display/redistribution remains blocked; NWS is
 optional US-only supplemental/deferred; Open-Meteo is excluded; global
 severe-weather alerts remain excluded. P3-02 implementation requires explicit
-owner start authorization.
+owner start authorization after GQ-01 acceptance.

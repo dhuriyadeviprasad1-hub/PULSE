@@ -59,6 +59,46 @@ Verified on:
 Decision: APPROVED / REJECTED / NEEDS REVIEW
 ```
 
+## Earth imagery asset register
+
+### NASA Blue Marble: Next Generation — September 2004
+
+- **Dataset:** Blue Marble: Next Generation — Base Map with Topography and
+  Bathymetry.
+- **Dataset date:** September 2004.
+- **Official dataset page:**
+  `https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/`
+- **Exact JPEG URL:**
+  `https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/september/world.topo.bathy.200409.3x5400x2700.jpg`
+- **Verified file:** Valid baseline JPEG, 5400×2700, 2,402,871 bytes.
+- **SHA-256:** `4c6723e79dc7c1bdb8c193cdf8f946b10b9407bc9fd1164cdf5e75d0aa79ad3b`.
+- **Projection/coverage:** The official dataset page labels the 5400×2700
+  entry as global and 8 km/pixel. The exact JPEG is a global equirectangular
+  world map suitable for Globe.GL's `globeImageUrl`.
+- **Credits:** Exact dataset page metadata identifies the creator as NASA
+  Earth Observatory. The page title is “Blue Marble: Next Generation with
+  Topography and Bathymetry.”
+- **Reuse/redistribution:** NASA's official media usage guidelines state that
+  NASA content — including texture maps and polygon data — is generally not
+  subject to U.S. copyright, and NASA should be acknowledged. Commercial use
+  must not explicitly or implicitly convey NASA endorsement. NASA also states
+  that it occasionally uses third-party copyright-protected material on its
+  website; that material is marked and NASA's use does not convey rights to
+  others.
+- **Third-party notice:** The exact official dataset page HTML retrieved for
+  this record did not show a separate third-party copyright notice or
+  restriction. The page also did not provide a source-specific licence
+  statement beyond the general NASA media guidance.
+- **Evidence limitation:** General NASA media guidance does not by itself
+  prove a source-specific unrestricted redistribution licence. PULSE records
+  the exact asset URL, creator, general NASA conditions, and absence of a
+  visible third-party notice. A final public redistribution decision should
+  recheck the exact official page and NASA media guidance immediately before
+  release.
+- **Local use:** Stored locally in PULSE as
+  `src/app/globe/earth-nasa-september-2004.jpg`. No runtime external asset
+  request is introduced.
+
 ### USGS earthquakes — P2-01 approval record
 
 Verified on: 2026-12-31.

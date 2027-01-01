@@ -5,6 +5,65 @@ Application features will be listed only after they are implemented.
 
 ## [Unreleased] - 2027-01-01
 
+- Implemented the owner-approved continuous-space Observatory UI for
+  desktop-first review. The full page uses one near-black background,
+  quiet header/status/footer, 200 px left and 300 px right columns,
+  a centre globe between them, real layer checkbox toggles with category
+  shapes/colours/counts, independent event-list scrolling, selected-row
+  visibility, details beneath the list, and a keyboard-accessible
+  interaction hint. Existing renderer, selection, picking, camera,
+  publication-policy and provider behavior remains unchanged. Exact
+  1440×900 and 1280×720 selected and long-list screenshots were captured;
+  owner visual acceptance remains pending.
+- Replaced the GQ-01B procedural Natural Earth texture reference with the
+  exact owner-authorized NASA Blue Marble Next Generation September 2004
+  topography/bathymetry JPEG. The valid baseline JPEG is 5400×2700,
+  2,402,871 bytes, SHA-256
+  `4c6723e79dc7c1bdb8c193cdf8f946b10b9407bc9fd1164cdf5e75d0aa79ad3b`.
+  Existing lighting, atmosphere, camera, markers, UI and renderer settings
+  remain unchanged. The exact dataset page identifies NASA Earth Observatory
+  as creator; general NASA media guidance and the absence of a visible
+  third-party notice/source-specific unrestricted licence are recorded.
+- Implemented the GQ-01B Concept B — Cinematic Intelligence owner-review
+  prototype. It keeps Globe.GL/`react-globe.gl`, uses a local 4096×2048
+  equirectangular JPEG generated from public-domain Natural Earth 50m land
+  geometry, adds procedural dark ocean/land/terrain treatment, controlled
+  blue atmosphere, directional lighting, dark canvas background, and
+  MeshPhong shininess. The prototype is IMPLEMENTED — NOT VERIFIED and
+  awaits explicit owner visual approval before GQ-01C.
+- Rejected the NASA two-hemisphere inverse projection for the prototype
+  because it showed an unacceptable edge/seam artifact at the current initial
+  longitude. Rejected bundled Globe.GL example Earth images because package
+  code licensing did not establish image provenance or redistribution rights.
+  Natural Earth terms explicitly permit public-domain use for personal,
+  educational, and commercial purposes with no permission required.
+- Recorded the future multiple-globe-appearance/user-preference enhancement
+  as deferred. GQ-01B does not implement appearance switching or a selector.
+- Completed GQ-01A renderer-boundary verification. Current repository
+  inspection found no genuine application-to-renderer coupling problem that
+  requires a source-code correction before GQ-01B–GQ-01E. App remains
+  independent of Globe.GL details; GlobeView owns lifecycle/fallback/chooser
+  boundaries; GlobeRenderer owns renderer-specific controls/projection;
+  pure picking/gesture logic remains independent. Direct camera
+  focus/restoration assertions remain a GQ-01F test gap. GQ-01 remains
+  IN PROGRESS; GQ-01B remains stopped pending owner authorization.
+- Added owner-approved supporting roadmap milestone GQ-01 — Globe and UI
+  Visual Quality before P3-02 implementation. GQ-01 is not a new numbered
+  phase. It covers renderer-boundary verification, visual exploration,
+  selected Earth implementation, marker quality, desktop UI refinement, and
+  acceptance. Owner visual selection is required before the selected Earth
+  direction is implemented. P3-02 implementation remains deferred until
+  GQ-01 acceptance and still requires explicit owner start authorization.
+- Recorded the authoritative GQ-01 decisions: keep Globe.GL and
+  `react-globe.gl`; do not migrate to CesiumJS or another renderer; do not
+  build a generic multi-renderer framework; preserve application-owned event/
+  selection/filter/details/publication-policy architecture; strengthen the
+  existing GlobeView/GlobeRenderer boundary only where inspection demonstrates
+  a need; keep desktop-first development; defer mobile-specific polish/
+  comprehensive phone QA; use zero-cost, license-verified assets/dependencies.
+- This GQ-01 change is documentation-only. No application source, test,
+  dependency, asset, visual implementation, architectural implementation, or
+  P3-02 provider integration work occurred.
 - Finalized P3-02 roadmap scope: MET Norway Locationforecast is the selected
   primary global weather provider; EONET remains conditionally approved under
   a fail-closed publication boundary; NOAA/NWS is deferred optional US-only

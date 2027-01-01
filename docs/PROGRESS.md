@@ -23,6 +23,31 @@ and tested the isolated adapter without activating live UI display. P2-03
 implemented application-side lifecycle/UI integration and was owner-accepted
 for desktop behavior with public live display still restricted.
 
+**Supporting milestone GQ-01 — Globe and UI Visual Quality: IN PROGRESS.**
+The owner-approved roadmap addition is documented before P3-02 implementation.
+GQ-01 is not a new numbered phase. GQ-01A is VERIFIED — AUDIT COMPLETE:
+current repository inspection found no genuine application-to-renderer
+coupling problem requiring a code correction. GQ-01B Concept B Cinematic
+Intelligence prototype is IMPLEMENTED — NOT VERIFIED and ready for owner
+visual review. The exact owner-authorized NASA September 2004 JPEG now
+replaces the procedural texture reference; existing lighting, atmosphere,
+camera, markers and UI remain unchanged. GQ-01C remains blocked until the
+owner explicitly approves the working prototype. P3-02 implementation
+remains deferred until GQ-01 acceptance and still requires explicit owner
+start authorization.
+
+**GQ-01E continuous-space Observatory UI: IMPLEMENTED — NOT VERIFIED.**
+The owner-approved continuous-space desktop-first shell is implemented.
+The full page uses one near-black background; the header carries PULSE,
+tagline and quiet fixture status; the left column has real checkbox layers
+with shapes, colours and counts; the centre globe stays between the side
+columns; the right event list scrolls independently and details sit beneath
+it; selected rows scroll into view; and the footer carries NASA imagery and
+information-discovery attribution. Existing Globe.GL/react-globe.gl,
+event models/providers/selection/picking/far-side/drag/overlap/camera/
+publication behavior remains unchanged. GQ-01E owner visual acceptance is
+pending.
+
 ## 2. Current development status
 
 The minimal React + TypeScript + Vite foundation and its Phase 0 checks are
@@ -143,8 +168,9 @@ data or external provider is integrated.
   initial entry.
 - **Non-blocking visual follow-up for a later milestone:** The current local
   procedural Earth has a low-poly appearance. Track this as a separate visual
-  refinement; P1-04 added event markers but did not change the Earth material
-  or texture to address its appearance.
+  refinement. GQ-01 now formally owns this visual refinement follow-up;
+  P1-04 added event markers but did not change the Earth material or texture
+  to address its appearance.
 - `npm ci` reported zero vulnerabilities and emitted a non-blocking warning
   that the optional `fsevents` install script was not approved. Dev, test,
   and build checks succeeded without changing script permissions.
@@ -239,8 +265,25 @@ Both URLs should be rechecked immediately before P2-02 integration.
 
 ## 9. Immediate next task
 
-**Next action: Owner review of the clarified P3-02 scope, then explicit
-authorization before P3-02 implementation.**
+**Next action: Owner inspection of the GQ-01B Cinematic Intelligence prototype,
+then explicit approval to begin GQ-01C.**
+
+The continuous-space GQ-01E implementation is ready for owner review. It is
+not final acceptance. Exact 1440×900 and 1280×720 selected and long-list
+screenshots were captured. Automated full tests, typecheck, lint and
+production build passed. Direct camera focus/restoration assertions were
+added. A manual integrated-browser selected-state check did not visibly
+focus the Seattle network fixture; the existing camera focus/restore code
+was not changed, and this limitation remains for owner review.
+
+GQ-01A audit is complete with no source-code correction. GQ-01B prototype
+is implemented but not final or accepted. The exact NASA September 2004
+JPEG download succeeded and is now the local surface texture. GQ-01 is now
+the required roadmap
+milestone before P3-02. GQ-01C cannot begin until the owner explicitly
+approves the working prototype. P3-02 remains on hold and is not the next
+implementation action. P3-02 scope remains documented, but explicit owner
+start authorization after GQ-01 acceptance is still required.
 P3-01 is VERIFIED as research/approval only. MET Norway Locationforecast is
 the selected primary global weather provider. NOAA/NWS remains optional
 US-only supplemental and deferred. Open-Meteo is excluded under the current

@@ -119,6 +119,87 @@ optional local AI, and PWA scope before their relevant implementation.
   P1-04 remains overall `IMPLEMENTED — NOT VERIFIED`; mobile verification is
   deferred, while desktop acceptance permits subsequent desktop milestones.
 
+## ADR-008: GQ-01 visual-quality milestone and P3-02 deferral
+
+- **Status:** Owner-approved roadmap addition.
+- **Date:** 2027-01-01.
+- **Context:** The completed read-only audit found no explicit original
+  roadmap milestone for premium globe/UI visual quality. The current
+  procedural Earth is explicitly recorded as a low-poly visual follow-up,
+  while Phase 7 general polish does not define the required premium globe
+  milestone. P3-02 provider adapters/live weather layers should not begin
+  before the visual-quality milestone.
+- **Decision:** Add supporting milestone GQ-01 — Globe and UI Visual Quality
+  before P3-02 implementation. GQ-01 is not a new numbered phase and preserves
+  existing milestone identifiers. P3-02 implementation remains on hold until
+  GQ-01 acceptance, with explicit owner start authorization still required.
+- **Renderer/architecture constraints:** Keep Globe.GL and
+  `react-globe.gl` as the chosen renderer. Do not migrate to CesiumJS or
+  another renderer, and do not build a generic multi-renderer framework.
+  Preserve application-owned event, selection, filtering, details, and
+  publication-policy architecture. Strengthen the existing
+  `GlobeView`/`GlobeRenderer` boundary only where actual inspection
+  demonstrates a genuine need. Keep camera-specific operations inside the
+  globe module wherever practical and avoid unnecessary abstraction.
+- **Master specification conflict:** Master specification section 10.2 says
+  CesiumJS is a possible alternative if the product later requires richer
+  geospatial terrain, 3D tiles, or advanced geospatial capabilities, subject
+  to documented technical comparison and approval. The owner-authoritative
+  GQ-01 decision says do not migrate to CesiumJS or another globe renderer.
+  This supporting roadmap follows the owner decision and does not modify the
+  master specification. Any future alternate-engine decision requires explicit
+  owner authorization and a master-specification amendment; GQ-01 does not
+  authorize it.
+- **Visual process:** GQ-01A verifies the boundary. GQ-01B creates two or
+  three realistic Earth appearance concepts using the existing renderer,
+  evaluates surface/detail, natural colour, day/night where practical,
+  lighting/shading, atmosphere/depth, and surrounding interface relationship,
+  and presents screenshots/trade-offs. Owner visual selection is required
+  before GQ-01C. GQ-01C implements the selected Earth appearance. GQ-01D
+  improves marker quality; GQ-01E refines the desktop console design system;
+  GQ-01F defines acceptance.
+- **GQ-01B Concept B selection:** On 2027-01-01 the owner selected Concept B
+  — Cinematic Intelligence as the primary globe direction. The working
+  prototype uses the existing Globe.GL/`react-globe.gl` renderer and a local
+  4096×2048 equirectangular JPEG generated from public-domain Natural Earth
+  50m land geometry with procedural dark ocean/land/terrain treatment.
+  Controlled blue atmosphere, directional lighting, and MeshPhong shininess
+  remain inside the existing renderer. The prototype is owner-review pending,
+  not final implementation or acceptance.
+- **Asset decision:** Natural Earth 50m land geometry is public domain under
+  Natural Earth's official terms and may be used for personal, educational,
+  and commercial purposes with no permission required. Credit is optional;
+  record “Made with Natural Earth.” The NASA two-hemisphere inverse projection
+  was verified and reusable but rejected for the prototype due a visible
+  edge/seam artifact at the current initial longitude. Bundled Globe.GL
+  example Earth images were rejected because package code licensing did not
+  establish image provenance or redistribution rights.
+- **NASA September 2004 texture retry:** On 2027-01-01 the owner authorized
+  the exact official September 2004 asset URL. The download succeeded as a
+  valid baseline JPEG, 5400×2700, 2,402,871 bytes, SHA-256
+  `4c6723e79dc7c1bdb8c193cdf8f946b10b9407bc9fd1164cdf5e75d0aa79ad3b`.
+  The official dataset page identifies “Blue Marble: Next Generation with
+  Topography and Bathymetry,” September 2004, 5400×2700 global 8 km/pixel,
+  and NASA Earth Observatory as creator. The exact page did not show a
+  separate third-party copyright notice or source-specific unrestricted
+  redistribution licence. General NASA media guidance states NASA content
+  is generally not subject to U.S. copyright and should be acknowledged;
+  third-party copyright-protected material is marked and NASA's use does not
+  convey rights. Record this limitation and recheck before public release.
+- **Future enhancement:** Multiple globe appearances/user preference remains
+  deferred. GQ-01B does not implement appearance switching or a selector.
+- **Development and cost boundary:** Desktop-first visual development remains
+  in effect. Mobile-specific polish and comprehensive phone QA remain
+  deferred. Use zero-cost, license-verified assets and dependencies only.
+  Verify asset licensing before use and record licences/attribution.
+- **Exclusions:** GQ-01 does not implement MET Norway, NASA EONET, NOAA/NWS,
+  P3-02 provider adapters/live weather layers, public live USGS activation,
+  P2-04 contributor rights review, or dedicated mobile visual polish.
+- **Consequences:** GQ-01A/B can proceed from the current roadmap. GQ-01C
+  cannot proceed until owner visual selection. P3-02 remains NOT STARTED and
+  cannot begin until GQ-01 acceptance. Existing data and fixture
+  functionality must remain intact.
+
 ## ADR-002: Documentation authority and progress tracking
 
 - **Status:** Accepted.

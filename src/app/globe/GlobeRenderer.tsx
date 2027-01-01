@@ -6,7 +6,7 @@ import {
   type EventCategory,
   type PulseEvent,
 } from "../events/event";
-import earthTextureUrl from "./earth-texture.svg?url";
+import earthTextureUrl from "./earth-nasa-september-2004.jpg?url";
 import {
   PICKING_THRESHOLDS,
   PointerGestureTracker,
@@ -21,6 +21,9 @@ const GLOBE_MIN_DISTANCE = 2.2;
 const GLOBE_MAX_DISTANCE = 5;
 const MARKER_ALTITUDE = 0.02;
 const NO_PARTICLE_LABEL = () => "";
+const CINEMATIC_ATMOSPHERE_COLOR = "#4db6ce";
+const CINEMATIC_ATMOSPHERE_ALTITUDE = 0.09;
+const CINEMATIC_SHININESS = 18;
 
 type ViewportSize = {
   width: number;
@@ -47,6 +50,38 @@ type GlobeRendererProps = {
   onRestoreComplete: (requestId: number) => void;
   restoreRequest: RestoreRequest | null;
 };
+
+type GlobeMaterial = {
+  shininess: number;
+  needsUpdate: boolean;
+};
+
+type SceneLike = {
+  traverse(callback: (object: unknown) => void): void;
+};
+
+function findGlobeMaterial(scene: SceneLike): GlobeMaterial | undefined {
+  let material: GlobeMaterial | undefined;
+  scene.traverse((object) => {
+    if (material) {
+      return;
+    }
+    const candidate = object as {
+      geometry?: { type?: string };
+      material?: unknown;
+    };
+    const candidateMaterial = candidate.material as
+      | Partial<GlobeMaterial>
+      | undefined;
+    if (
+      candidate.geometry?.type === "SphereGeometry" &&
+      typeof candidateMaterial?.shininess === "number"
+    ) {
+      material = candidateMaterial as GlobeMaterial;
+    }
+  });
+  return material;
+}
 
 function hasValidCoordinates(
   event: PulseEvent,
@@ -238,6 +273,17 @@ export default function GlobeRenderer({
     controls.minDistance = globeRadius * GLOBE_MIN_DISTANCE;
     controls.maxDistance = globeRadius * GLOBE_MAX_DISTANCE;
     globe.renderer().setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const material = findGlobeMaterial(
+      globe.scene() as unknown as SceneLike,
+    );
+    if (material) {
+      material.shininess = CINEMATIC_SHININESS;
+      material.needsUpdate = true;
+    }
+    const directionalLight = globe
+      .lights()
+      .find((light) => light.type === "DirectionalLight");
+    directionalLight?.position.set(-1, 0.8, 1);
     globe.pointOfView(INITIAL_VIEW, 0);
     onViewChange(globe.pointOfView());
 
@@ -387,15 +433,6 @@ export default function GlobeRenderer({
   return (
     <div className="globe-renderer">
       <div className="globe-renderer-toolbar">
-        <span className="globe-label">EARTH · NEUTRAL VIEW</span>
-        <button
-          className="globe-button"
-          disabled={!globeReady || contextLost}
-          onClick={resetView}
-          type="button"
-        >
-          Reset view
-        </button>
       </div>
       <div
         className="globe-canvas-frame"
@@ -411,11 +448,11 @@ export default function GlobeRenderer({
             ref={globeRef}
             width={viewportSize.width}
             height={viewportSize.height}
-            backgroundColor="rgba(0,0,0,0)"
+            backgroundColor="#05070b"
             globeImageUrl={earthTextureUrl}
             showAtmosphere
-            atmosphereColor="#62bdd2"
-            atmosphereAltitude={0.12}
+            atmosphereColor={CINEMATIC_ATMOSPHERE_COLOR}
+            atmosphereAltitude={CINEMATIC_ATMOSPHERE_ALTITUDE}
             animateIn={!reducedMotion}
             onGlobeReady={handleGlobeReady}
             particlesData={particleGroups}
@@ -451,6 +488,14 @@ export default function GlobeRenderer({
           </div>
         )}
       </div>
+      <button
+        className="reset-view"
+        disabled={!globeReady || contextLost}
+        onClick={resetView}
+        type="button"
+      >
+        Reset view
+      </button>
     </div>
   );
 }

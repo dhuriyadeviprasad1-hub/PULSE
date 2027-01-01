@@ -428,13 +428,190 @@ planned and are not design decisions.
   - P2-03 publication restriction remains intact. P2-04 remains deferred and
     was not a P3-01 prerequisite.
 
+### GQ-01 — Globe and UI Visual Quality
+
+- [ ] **IN PROGRESS**
+- **Owner-approved roadmap addition:** The project owner explicitly added this
+  supporting milestone before P3-02 implementation. GQ-01 is not a new
+  numbered phase and does not replace any existing milestone identifier.
+- **Purpose:** Establish premium globe and desktop UI visual quality before
+  P3-02 provider adapters or live weather layers are implemented.
+- **Prerequisites:** P1-04 desktop acceptance and current P3-01 research
+  decisions. GQ-01A and GQ-01B may proceed from the current roadmap;
+  GQ-01C requires the owner to approve a selected visual direction from the
+  GQ-01B concepts.
+- **Authoritative owner decisions:**
+  - P3-02 implementation remains on hold.
+  - A dedicated globe/UI visual-quality milestone must happen before P3-02.
+  - Keep Globe.GL and `react-globe.gl` as the chosen renderer.
+  - Do not migrate to CesiumJS or another globe renderer.
+  - Do not build a generic multi-renderer framework.
+  - Preserve application-owned event, selection, filtering, details, and
+    publication-policy architecture.
+  - Strengthen the existing `GlobeView`/`GlobeRenderer` boundary only where
+    actual inspection demonstrates a need.
+  - Desktop-first visual development remains in effect.
+  - Mobile-specific polish and comprehensive phone QA remain deferred.
+  - Use zero-cost, license-verified assets and dependencies only.
+- **Master specification conflict recorded:** Master specification section 10.2
+  says CesiumJS is a possible alternative if the product later requires richer
+  geospatial terrain, 3D tiles, or advanced geospatial capabilities, subject
+  to documented comparison and approval. The owner-authoritative GQ-01
+  decision says do not migrate to CesiumJS or another globe renderer. This
+  supporting roadmap follows the owner decision and leaves the master
+  specification unchanged. Any future alternate-engine decision would require
+  explicit owner authorization and a master-specification amendment; it is
+  not authorized by GQ-01.
+- **GQ-01A — Renderer boundary verification**
+  - **Status (2027-01-01):** VERIFIED — AUDIT COMPLETE. Current repository
+    inspection found no genuine application-to-renderer coupling problem that
+    requires a code correction before GQ-01B–GQ-01E.
+  - Review the existing `GlobeView`/`GlobeRenderer` boundary.
+  - Identify only genuine application-to-renderer coupling problems.
+  - Preserve existing event selection and picking.
+  - Keep camera-specific operations inside the globe module wherever practical.
+  - Avoid unnecessary abstraction.
+  - Preserve WebGL fallback, context-loss handling, reduced-motion behavior,
+    and accessibility.
+- **GQ-01B — Visual exploration**
+  - **Status (2027-01-01):** IMPLEMENTED — NOT VERIFIED. The Concept B
+    Cinematic Intelligence prototype is working and ready for owner visual
+    review. It is not final implementation or GQ-01 acceptance.
+  - **Owner selection:** Concept B — Cinematic Intelligence is the primary
+    globe direction.
+  - Create two or three realistic Earth appearance concepts using the existing
+    Globe.GL renderer.
+  - Evaluate detailed Earth surface imagery, natural colour/geographic detail,
+    day/night appearance where practical, lighting/shading, atmosphere/depth,
+    and the background/surrounding interface relationship.
+  - Use local assets or procedural techniques.
+  - Verify asset licensing before use.
+  - Present screenshots and document trade-offs.
+  - **Owner visual selection is required before GQ-01C proceeds.**
+  - **Prototype approach:** Use a local 4096×2048 equirectangular JPEG
+    generated from public-domain Natural Earth 50m land geometry with
+    procedural dark ocean, land/terrain colour, and controlled lighting.
+    Keep the asset local to avoid runtime external requests.
+  - **Asset evidence:** Natural Earth all-version terms state that map data
+    is public domain and may be used for personal, educational, and commercial
+    purposes with no permission required. The official 50m land download
+    describes derived 10m coastline land polygons. Credit is optional;
+    attribution is recorded as “Made with Natural Earth.”
+  - **Rejected approaches:** The NASA two-hemisphere inverse projection was
+    verified and reusable but showed an unacceptable edge/seam artifact at
+    the current initial longitude. Bundled Globe.GL example Earth images were
+    rejected because package code licensing did not establish image
+    provenance or redistribution rights.
+  - **Prototype visual configuration:** Dark background `#02070c`; controlled
+    blue atmosphere `#4db6ce` at altitude `0.09`; directional light at
+    `(-1, 0.8, 1)`; MeshPhong shininess `18`; local 4096×2048 JPEG.
+  - **Known limitations:** Static daylight appearance; no separate day/night
+    blend; 50m coastline detail is a sensible close-zoom limit candidate;
+    terrain is procedural rather than satellite-derived; close-zoom texture
+    quality and GPU memory require GQ-01F measurement.
+  - **Future enhancement:** A future user preference for multiple globe
+    appearances is deferred. Do not implement an appearance switching system
+    or selector in GQ-01B.
+  - **Owner review gate:** Explicit owner inspection and approval of the
+    working prototype is required before GQ-01C begins.
+  - **NASA September 2004 texture-only retry (2027-01-01):** The exact
+    owner-authorized URL downloaded successfully. The file is a valid baseline
+    JPEG, 5400×2700, 2,402,871 bytes, SHA-256
+    `4c6723e79dc7c1bdb8c193cdf8f946b10b9407bc9fd1164cdf5e75d0aa79ad3b`.
+    The exact official dataset page identifies “Blue Marble: Next Generation
+    with Topography and Bathymetry,” September 2004, 5400×2700 global
+    8 km/pixel. Exact page metadata identifies NASA Earth Observatory as
+    creator. The current procedural Natural Earth texture reference has been
+    replaced with this actual NASA JPEG only. Existing lighting, atmosphere,
+    camera, markers, UI and renderer settings remain unchanged.
+  - **NASA licence evidence limitation:** General NASA media guidance states
+    that NASA content is generally not subject to U.S. copyright and should
+    be acknowledged; third-party copyright-protected material is marked and
+    NASA's use does not convey rights. The exact dataset page did not show a
+    separate third-party notice or source-specific unrestricted redistribution
+    licence. Record this limitation; recheck immediately before public release.
+- **GQ-01C — Earth visual quality**
+  - After owner selection, implement the selected Earth appearance.
+  - Improve texture/geographic detail, lighting/shading, atmosphere, and
+    visual depth.
+  - Evaluate close-zoom texture quality and establish a sensible zoom limit.
+  - Preserve globe interactions.
+- **GQ-01D — Event marker quality**
+  - Increase marker visibility and category differentiation.
+  - Consider category-specific shapes or visual treatments.
+  - Improve selected-marker appearance.
+  - Improve marker hit targets and picking reliability.
+  - Preserve overlap chooser behavior.
+  - Preserve far-side exclusion and drag suppression.
+  - Keep visual improvements compatible with existing event selection.
+- **GQ-01E — Desktop UI refinement**
+  - **Status (2027-01-01):** IMPLEMENTED — NOT VERIFIED. The approved
+    continuous-space Observatory shell is implemented for desktop-first
+    review, with the current renderer/picking/selection/publication
+    architecture preserved. Owner review and final acceptance remain pending.
+  - Establish a cohesive premium dark global-intelligence-console design
+    system.
+  - Cover typography, spacing, colours/contrast, borders/surfaces, panels/
+    navigation, filters/controls, event details, status/attribution
+    presentation, globe/UI hierarchy, and information density.
+  - Maintain consistency and accessibility; do not redesign randomly.
+- **GQ-01F — Acceptance**
+  - Require owner-approved visual reference screenshots.
+  - Require substantial improvement over the current procedural Earth.
+  - Require clear marker visibility and category differentiation.
+  - Preserve existing P1-04 selection and list synchronization.
+  - Add picking and overlap chooser regression tests.
+  - Add camera focus and restoration tests.
+  - Preserve WebGL fallback and context-loss behavior.
+  - Preserve reduced-motion and keyboard accessibility.
+  - Verify desktop resize and interaction.
+  - Measure performance and bundle size.
+  - Document texture and GPU memory considerations.
+  - Confirm no unintended external asset requests.
+  - Record asset licences and attribution.
+  - Confirm no paid dependencies, APIs, subscriptions, tiles, or commercial
+    assets.
+  - A 60 FPS target may be measured/reported on the owner's MacBook, but is
+    not an absolute universal acceptance requirement.
+- **Done when:** GQ-01A through GQ-01F have their required evidence,
+  GQ-01B's selected visual direction has owner approval, GQ-01C has
+  implemented that direction, and GQ-01F's acceptance criteria pass.
+- **Explicit exclusions:** No MET Norway integration; no NASA EONET
+  integration; no NOAA/NWS integration; no P3-02 provider adapters or live
+  weather layers; no public live USGS activation; no P2-04 contributor rights
+  review; no dedicated mobile visual polish. Existing data and fixture
+  functionality remains intact.
+- **P3-02 gate:** P3-02 implementation remains deferred until GQ-01
+  acceptance. Explicit owner start authorization is still required.
+- **GQ-01A evidence:** The current App layer does not import Globe.GL or
+  renderer-specific implementation types. `GlobeView` owns lazy loading,
+  WebGL availability/error handling, the overlap chooser, and stable
+  application-facing props/callbacks. `GlobeRenderer` owns Globe.GL-specific
+  rendering, Earth material, camera controls, marker projection, and
+  renderer-specific pointer integration. Pure picking/gesture logic remains
+  independent of Globe.GL. Camera focus/restoration is kept inside the globe
+  module. Existing tests cover selection/picking/context-loss/resize
+  behavior; direct camera focus/restoration assertions are a GQ-01F test
+  gap, not a current boundary defect.
+- **GQ-01E continuous-space evidence:** App now uses a near-black full-page
+  Observatory grid with 200 px left and 300 px right columns, a centre globe
+  canvas, quiet header/status/footer, real checkbox layer toggles with
+  category shapes/counts, selected-row scrolling, details beneath the list,
+  and a dev-only long-list fixture query for layout review. The current
+  renderer/camera/picking/selection/publication architecture remains
+  unchanged. Full tests, typecheck, lint, production build, exact 1440×900 /
+  1280×720 selected and long-list screenshots, and direct camera
+  focus/restoration assertions are recorded in PROGRESS. Owner visual
+  acceptance is pending.
+
 ### P3-02 — Add natural-event and weather layers
 
 - [ ] **NOT STARTED**
-- **Prerequisites:** P3-01 and P2-03.
+- **Prerequisites:** GQ-01 acceptance, P3-01, and P2-03.
 - **Owner authorization:** P3-02 implementation requires explicit owner
-  authorization after the scope below has been reviewed. The current
-  documentation clarification does not begin implementation.
+  authorization after GQ-01 acceptance and after the scope below has been
+  reviewed. The current documentation clarification does not begin
+  implementation. P3-02 remains on hold until GQ-01 acceptance.
 - **Provider scope:**
   - MET Norway Locationforecast is the primary global weather provider.
   - NASA EONET remains conditionally approved for natural-event visualization,

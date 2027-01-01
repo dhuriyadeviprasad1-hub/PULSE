@@ -8,6 +8,9 @@ const globeTestState = vi.hoisted(() => ({
   screenPoint: { x: 300, y: 200 },
   cameraPosition: { x: 0, y: 0, z: 4 },
   view: { lat: 14, lng: 8, altitude: 2.15 },
+  props: {} as Record<string, unknown>,
+  material: { shininess: 0, needsUpdate: false },
+  lightPosition: { x: 0, y: 0, z: 0 },
 }));
 
 vi.mock("react-globe.gl", async () => {
@@ -44,18 +47,41 @@ vi.mock("react-globe.gl", async () => {
       };
     },
     getScreenCoords: () => globeTestState.screenPoint,
+    scene: () => ({
+      traverse: (callback: (object: unknown) => void) =>
+        callback({
+          geometry: { type: "SphereGeometry" },
+          material: globeTestState.material,
+        }),
+    }),
+    lights: () => [
+      {
+        type: "DirectionalLight",
+        position: {
+          set: (x: number, y: number, z: number) => {
+            globeTestState.lightPosition = { x, y, z };
+          },
+        },
+      },
+    ],
   };
 
   const MockGlobe = React.forwardRef<
     import("react-globe.gl").GlobeMethods,
-    { onGlobeReady?: () => void }
-  >(({ onGlobeReady }, ref) => {
+    {
+      onGlobeReady?: () => void;
+      [key: string]: unknown;
+    }
+  >(({ onGlobeReady, ...props }, ref) => {
+    globeTestState.props = props;
     React.useImperativeHandle(
       ref,
       () => globeMethods as unknown as import("react-globe.gl").GlobeMethods,
     );
     React.useEffect(() => {
-      onGlobeReady?.();
+      if (typeof onGlobeReady === "function") {
+        onGlobeReady();
+      }
     }, [onGlobeReady]);
 
     return React.createElement("canvas", { "data-testid": "globe-canvas" });
@@ -114,6 +140,9 @@ describe("GlobeRenderer integration", () => {
     globeTestState.screenPoint = { x: 300, y: 200 };
     globeTestState.cameraPosition = { x: 0, y: 0, z: 4 };
     globeTestState.view = { ...initialView };
+    globeTestState.props = {};
+    globeTestState.material = { shininess: 0, needsUpdate: false };
+    globeTestState.lightPosition = { x: 0, y: 0, z: 0 };
     setCanvasRect();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
       Object.assign(Object.create(null), {
@@ -152,6 +181,79 @@ describe("GlobeRenderer integration", () => {
     tap(canvas, 310, 220);
 
     expect(onSelectEvent).toHaveBeenCalledWith(fixture.id);
+  });
+
+  it("uses the cinematic Earth visual configuration", async () => {
+    render(
+      <GlobeView
+        events={[fixture]}
+        onRestoreComplete={vi.fn()}
+        onSelectEvent={vi.fn()}
+        onViewChange={vi.fn()}
+        restoreRequest={null}
+        selectedEventId={null}
+      />,
+    );
+
+    await screen.findByTestId("globe-canvas");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Reset view" })).toBeEnabled(),
+    );
+
+    expect(globeTestState.props.globeImageUrl).toContain(
+      "earth-nasa-september-2004.jpg",
+    );
+    expect(globeTestState.props.backgroundColor).toBe("#05070b");
+    expect(globeTestState.props.atmosphereColor).toBe("#4db6ce");
+    expect(globeTestState.props.atmosphereAltitude).toBe(0.09);
+    expect(globeTestState.material.shininess).toBe(18);
+    expect(globeTestState.material.needsUpdate).toBe(true);
+    expect(globeTestState.lightPosition).toEqual({ x: -1, y: 0.8, z: 1 });
+  });
+
+  it("focuses a selected event and restores a requested viewpoint", async () => {
+    const onRestoreComplete = vi.fn();
+    const { rerender } = render(
+      <GlobeView
+        events={[fixture]}
+        onRestoreComplete={onRestoreComplete}
+        onSelectEvent={vi.fn()}
+        onViewChange={vi.fn()}
+        restoreRequest={null}
+        selectedEventId={fixture.id}
+      />,
+    );
+
+    await screen.findByTestId("globe-canvas");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Reset view" })).toBeEnabled(),
+    );
+    await waitFor(() =>
+      expect(globeTestState.view).toMatchObject({ lat: 0, lng: 0 }),
+    );
+
+    rerender(
+      <GlobeView
+        events={[fixture]}
+        onRestoreComplete={onRestoreComplete}
+        onSelectEvent={vi.fn()}
+        onViewChange={vi.fn()}
+        restoreRequest={{
+          id: 7,
+          view: { lat: 40, lng: 50, altitude: 3.25 },
+        }}
+        selectedEventId={null}
+      />,
+    );
+
+    await waitFor(() =>
+      expect(globeTestState.view).toEqual({
+        lat: 40,
+        lng: 50,
+        altitude: 3.25,
+      }),
+    );
+    expect(onRestoreComplete).toHaveBeenCalledWith(7);
   });
 
   it("ignores taps while context is lost and resumes after restoration", async () => {

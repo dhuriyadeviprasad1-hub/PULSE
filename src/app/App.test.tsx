@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "./App";
@@ -181,7 +187,6 @@ describe("PULSE application shell", () => {
   it("handles zero fixture events without inventing records", () => {
     render(<App fixtureEvents={[]} />);
 
-    expect(screen.getByText("No events")).toBeInTheDocument();
     expect(
       screen.getByText("No events match the enabled layers."),
     ).toBeInTheDocument();
@@ -205,7 +210,9 @@ describe("PULSE application shell", () => {
     render(<App fixtureEvents={[singleFixture]} />);
 
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
-    expect(screen.getByText("1 fixture events")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Events" })).getByText("1"),
+    ).toBeInTheDocument();
   });
 
   it("synchronizes selection between a marker, the event list, and details", async () => {
@@ -233,6 +240,38 @@ describe("PULSE application shell", () => {
         name: "Fixture event: coastal seismic reading",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("scrolls a globe-selected row into the event list", async () => {
+    enableWebGL();
+    const scrollTo = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, "scrollTo", {
+      configurable: true,
+      value: scrollTo,
+    });
+    const longFixtures = Array.from({ length: 19 }, (_, index) => ({
+      ...singleFixture,
+      id: `long-${index}`,
+      title: `Long fixture ${index + 1}`,
+      category:
+        ["earthquake", "natural_disaster", "weather", "news", "space_launch", "internet"][index % 6] as PulseEvent["category"],
+    }));
+    render(<App fixtureEvents={longFixtures} />);
+
+    fireEvent.click(
+      within(await screen.findByTestId("globe-renderer")).getByRole(
+        "button",
+        { name: "Mock marker: Long fixture 19" },
+      ),
+    );
+
+    await waitFor(() => expect(scrollTo).toHaveBeenCalled());
+    expect(
+      within(screen.getByRole("region", { name: "Events" })).getByRole(
+        "button",
+        { name: /Long fixture 19/ },
+      ),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
   it("clears selection when the selected event's layer is hidden", () => {
