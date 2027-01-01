@@ -3,6 +3,21 @@
 Notable repository changes are recorded here in reverse chronological order.
 Application features will be listed only after they are implemented.
 
+## [Unreleased] - 2027-01-02
+
+- Implemented and desktop-verified the GQ-02 high-density event experience:
+  compact searchable/sortable event rows, an anchored overlap chooser with
+  large-group search, and tiered event details with provenance and source
+  links. Preserved the existing globe/markers, live-data lifecycle and
+  publication policy. The full 96-test suite, typecheck, lint, production
+  build, and 1280×720/1440×900 browser checks passed; owner visual acceptance
+  and mobile verification remain outstanding.
+- Assigned GQ-02 to the owner-authorized High-Density Event Information
+  Experience. Renumbered the existing future Progressive Geographic Detail &
+  City-Level Exploration milestone to GQ-03 without changing its scope,
+  deferred status, or authorization gates. The UI implementation remains
+  subject to its documented acceptance checks.
+
 ## [Unreleased] - 2027-01-01
 
 - Isolated the GQ-01 atmospheric-rim colour pipeline. A temporary constant
@@ -78,16 +93,16 @@ Application features will be listed only after they are implemented.
   visibility from the existing camera/coordinate calculation on controls
   change, initial ready, events change and context restoration. Selected
   styling is independent and never overrides geographic visibility.
-- Documented future supporting milestone GQ-02 — Progressive Geographic
+- Documented future supporting milestone GQ-03 — Progressive Geographic
   Detail & City-Level Exploration after GQ-01 in the supporting roadmap.
-  GQ-02 preserves the owner's vision for smooth global-to-regional-to-city
+  GQ-03 preserves the owner's vision for smooth global-to-regional-to-city
   satellite exploration, recognizable city/neighbourhood geography,
   coordinate-authoritative event markers, progressive loading, licensing/
   attribution research, performance/fallbacks and owner visual acceptance.
   Street-level and individual-building-level exploration are not mandatory.
   MapTiler, Mapbox and other suitable alternatives are research candidates
   only; no provider, architecture, dependency or implementation is selected.
-  Separate explicit owner authorization is required before GQ-02 research or
+  Separate explicit owner authorization is required before GQ-03 research or
   implementation. GQ-01 remains active and P3-02 remains NOT STARTED.
 - Implemented the GQ-01C invisible astronomical Sun lighting foundation.
   The existing Three.js DirectionalLight now receives a normalized UTC Sun

@@ -764,7 +764,107 @@ planned and are not design decisions.
   overrides geographic visibility. Automated tests cover selected/unselected
   far-side hide/reappear and selected class independence.
 
-### GQ-02 — Progressive Geographic Detail & City-Level Exploration
+### GQ-02 — High-Density Event Information Experience
+
+- [x] **VERIFIED**
+- **Owner authorization (2027-01-02):** Implement the approved Observatory
+  information-architecture and UI redesign described in this task. The
+  identifier reconciliation below is completed before application-code work.
+- **Purpose:** Make dense event browsing, overlap selection, and event
+  inspection readable and usable while preserving the approved globe and
+  existing Observatory architecture.
+- **Non-negotiable boundaries:** Keep Globe.GL and `react-globe.gl`; preserve
+  the NASA Blue Marble texture, accepted lighting/atmosphere, circular globe
+  markers and existing marker visibility/picking. Do not change USGS fetching,
+  lifecycle, provenance, or publication policy; add providers; start P3-02;
+  or modify `PULSE_MASTER_SPEC.md`. Do not add dependencies unless essential.
+- **Layers icon:** Use the existing `SvgIcons/earthquakes.svg` asset only for
+  the Earthquakes Layers entry, with the visible label as its accessible name.
+  Keep other category icons and every circular globe marker unchanged.
+- **Three-zone layout:** Preserve the left Layers rail, dominant central
+  globe, and right event workspace. Target approximately 320px for the
+  desktop right rail only if 1280×720 and 1440×900 checks confirm the globe
+  remains dominant without horizontal overflow; preserve responsive layout.
+- **Event ledger:** Replace verbose rows with compact, scannable two-line
+  entries showing category colour, a category-appropriate primary metric,
+  concise location/title, relative time, and useful secondary context.
+  Earthquake magnitude is aligned and tabular; LIVE/FIXTURE provenance is
+  subtle and not repeated boilerplate. Add immediate search over supported
+  event fields (location/place, event ID, source), honest result counts, and
+  SIGNIFICANT/NEWEST sorting. Earthquake significance means magnitude
+  descending with newest-first ties; newest sorts by event time. Other
+  categories use meaningful available fields, never earthquake magnitude.
+  Keep all loaded events and compose search/sort with category and visibility
+  filters.
+- **Overlap chooser:** Restyle the existing screen-space overlap selection as
+  an anchored, viewport-aware, scrollable contextual surface (about 300px
+  maximum width and 320px maximum height) with count, category summary where
+  relevant, and the shared event-row presentation. Sort earthquake overlaps
+  by magnitude descending then newest; show chooser-local search only above
+  six entries. Preserve picking and marker visibility logic. Support correct
+  selection/details synchronization, outside and Escape dismissal, dismissal
+  on resumed globe drag/zoom but not on the opening gesture, propagation
+  isolation, visible close control, keyboard navigation, focus management,
+  and sensible focus return.
+- **Event details:** Keep list browsing available while inspecting an event.
+  Present a readable hero tier with category, live/fixture provenance,
+  primary metric, title/location, relative and exact time; a facts tier with
+  category-appropriate fields; and a source tier with source, original link,
+  attribution, provenance and available secondary metadata. Earthquake
+  magnitude is prominent; depth, coordinates and status are clear and
+  unconstrained by cramped fixed columns. Preserve the empty-state prompt and
+  selected-event camera/view restoration. Do not expose contributor products
+  or attachments.
+- **Accessibility and visual language:** Retain the dark cinematic
+  Observatory aesthetic. Improve hierarchy, contrast, spacing, tabular
+  numerals, visible focus, accessible control/search labels, selected state
+  semantics, filtered-count announcements, keyboard operation, and
+  `prefers-reduced-motion` behavior. Avoid heavy cards, excessive decoration,
+  dim unreadable labels, and unnecessary animation.
+- **Preserved behavior:** Category toggles, event filtering, live USGS and
+  fixtures, provenance labels, selection synchronization across list/globe/
+  chooser, camera focus/restoration, details, attribution, publication
+  boundaries, loading/error/stale/refresh lifecycle, far-side visibility,
+  overlap picking and existing keyboard navigation must continue to work.
+- **Done when:**
+  - Focused tests cover the layer SVG/accessibility, unchanged circular globe
+    markers and other layer icons; event row rendering, search/counts,
+    category-aware sorting, provenance distinction, long text, filters and
+    selection; overlap content/search/sorting/placement/dismissal/focus/
+    selection; and details, source links, empty state and camera restoration.
+  - Regression coverage confirms category visibility, globe picking,
+    far-side behavior, live-data lifecycle and USGS publication policy remain
+    intact.
+  - Desktop browser verification with live USGS data and fixtures covers
+    1280×720 and 1440×900; browsing, search, both sort modes, selected
+    details, small/large overlaps, long locations and no-match results are
+    inspected. Record only checks actually performed.
+  - Supporting documentation describes implemented behavior and remaining
+    limitations. No commit or push is made.
+- **Implementation and verification evidence (2027-01-02):** The desktop
+  event ledger, shared overlap rows, search/sort controls, detail tiers, and
+  chooser anchoring are implemented without changing Globe.GL, circular
+  markers, USGS data lifecycle, or publication policy. Focused coverage
+  includes the Earthquakes SVG/accessibility, filtering/counts, both sort
+  modes, long text, keyboard/outside/zoom dismissal, focus return, chooser
+  search, placement, selection, details, attribution and source links.
+  `npm test -- --run` passed 96/96; `npm run typecheck`, `npm run lint`,
+  `npm run build`, and `git diff --check` passed.
+- **Desktop browser evidence:** At 1440×900 with 164 live USGS records and six
+  fixtures, significant/newest sorting, search, live details/provenance,
+  original USGS link, and fixture/live coexistence were checked. Actual
+  overlapping picks opened anchored groups of three and eight; the eight-item
+  group showed its local search, returned three matching events, and selected
+  one into details. At 1280×720, fixture search returned six results and the
+  document remained 1280×720. At 1440×900 with the development-only long-list
+  fixture, the long location remained complete in details and a no-match
+  search showed zero results without page overflow.
+- **Remaining:** GQ-02 is verified against its implementation criteria;
+  owner visual acceptance is pending. Broader cross-browser/hardware QA and
+  dedicated mobile verification remain outstanding. No commit or push was
+  made.
+
+### GQ-03 — Progressive Geographic Detail & City-Level Exploration
 
 - [ ] **NOT STARTED — FUTURE SUPPORTING MILESTONE**
 - **Purpose:** Preserve the product owner's long-term vision for smooth,
@@ -772,9 +872,10 @@ planned and are not design decisions.
   useful, recognizable city-level satellite imagery.
 - **Roadmap placement:** Future supporting milestone after GQ-01 and before
   the later numbered implementation roadmap where the supporting roadmap is
-  listed. GQ-02 does not interrupt or replace GQ-01. GQ-01 remains the active
+  listed. GQ-03 does not interrupt or replace GQ-01 or the separately
+  authorized GQ-02 information redesign. GQ-01 remains the globe-quality
   workstream. P3-02 remains NOT STARTED.
-- **Authorization gate:** GQ-02 requires a separate explicit owner
+- **Authorization gate:** GQ-03 requires a separate explicit owner
   authorization before research or implementation begins. Its eventual
   implementation should be planned only after current GQ-01 work reaches
   owner acceptance.
@@ -846,11 +947,11 @@ planned and are not design decisions.
   - Owner visual acceptance of the city-level experience.
 - **Explicit exclusions:** No implementation, provider selection, dependency,
   API integration, image download, UI implementation, tests or renderer
-  migration in this documentation task. Street-level and individual-building
-  exploration are not mandatory.
+  migration is authorized before the GQ-03 gate. Street-level and
+  individual-building exploration are not mandatory.
 - **Done when:** GQ-01 has reached owner acceptance; separate explicit owner
-  authorization permits GQ-02 research; provider/architecture/licensing
-  decisions are separately researched and approved; and GQ-02 acceptance
+  authorization permits GQ-03 research; provider/architecture/licensing
+  decisions are separately researched and approved; and GQ-03 acceptance
   criteria pass. This milestone remains future and not started.
 
 ### P3-02 — Add natural-event and weather layers

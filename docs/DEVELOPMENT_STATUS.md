@@ -38,9 +38,10 @@ strategy; mobile usability remains a final-release requirement.
 | GQ-01C invisible astronomical Sun lighting | IMPLEMENTED — NOT VERIFIED | UTC NOAA/Jean Meeus Sun-position module, fixed-time injection, one-minute production refresh, existing Three.js DirectionalLight integration, ambient night-side detail, context-restoration reapply and deterministic tests implemented. Cinematic refinement uses DirectionalLight 1.12 and AmbientLight 0.30; fixed-UTC desktop screenshots reviewed at daytime, nighttime and near-terminator. Owner visual review/acceptance pending. |
 | GQ-01 atmospheric blue rim | IMPLEMENTED — NOT VERIFIED | Built-in Globe.GL atmosphere audited; tuning trial remained gray/white. Lightweight direct Three.js Fresnel ShaderMaterial rim added inside existing scene with 1.025 radius, BackSide, #3b82c4, opacity 0.35, power 2.6, depth testing disabled and no depth write. Actual 20:51Z browser output still gray/white. Owner visual acceptance pending. |
 | GQ-01D event marker visual redesign | VERIFIED — OWNER ACCEPTED | Circular colour-coded HTML dots for all six categories, exact approved colours, selected larger dot/ring/halo, pointer-events-none visual layer, application-owned near/far visibility refresh, existing custom picking/selection behavior preserved. Full tests/typecheck/lint/build passed; owner visual acceptance complete. |
-| GQ-02 Progressive Geographic Detail & City-Level Exploration | FUTURE — NOT STARTED | Supporting milestone after GQ-01. Documents smooth global-to-regional-to-city satellite exploration, coordinate-authoritative markers, progressive loading, licensing/performance research, and owner visual acceptance. Separate explicit owner authorization required before research/implementation. No provider or architecture selected. |
+| GQ-02 High-Density Event Information Experience | VERIFIED — OWNER AUTHORIZED | Desktop event ledger, search/sorting, anchored overlap chooser, and event details verified at 1280×720 and 1440×900. Full suite 96/96; typecheck, lint and production build passed. Owner visual acceptance and broader/mobile QA remain outstanding. |
+| GQ-03 Progressive Geographic Detail & City-Level Exploration | FUTURE — NOT STARTED | Supporting milestone after GQ-01. Documents smooth global-to-regional-to-city satellite exploration, coordinate-authoritative markers, progressive loading, licensing/performance research, and owner visual acceptance. Separate explicit owner authorization required before research/implementation. No provider or architecture selected. |
 | P3-02 Add natural-event and weather layers | NOT STARTED — DEFERRED UNTIL GQ-01 ACCEPTANCE | MET Norway is the selected primary global weather provider. EONET remains conditionally approved with public live display/redistribution blocked. NWS is optional US-only supplemental/deferred. Open-Meteo excluded. Global severe-weather alerts excluded. |
-| Remaining product features | NOT STARTED | Live providers, timeline, search, and later dashboard functionality are not implemented. |
+| Remaining product features | NOT STARTED | Other live data providers, timeline, and later dashboard functionality remain incomplete. |
 
 **Outstanding mobile issue:** The event overlap chooser appears briefly and
 disappears automatically during touch interaction on mobile. Dedicated
@@ -104,16 +105,28 @@ CSS2DObject.visible and element.style.visibility on camera change, initial
 ready, events change and context restoration. Full tests, typecheck, lint and
 build passed. Owner visual acceptance is complete.
 
-GQ-02 is a future supporting milestone after GQ-01. It records the owner's
+GQ-02 High-Density Event Information Experience is VERIFIED against its
+implementation and desktop-check criteria. The compact event ledger,
+category-aware search/sorting, anchored overlap chooser, and tiered details
+are implemented with focused accessibility, selection, lifecycle and
+provenance regressions. The 96-test full suite, typecheck, lint and production
+build passed. Browser checks at 1280×720 and 1440×900 used live USGS records
+alongside fixtures and exercised both sorting modes, detail/source links,
+small and large overlaps, chooser-local search, long location text and
+zero-result search. Owner visual acceptance remains pending; mobile and
+broader cross-browser/hardware checks remain outstanding. PULSE_MASTER_SPEC
+and publication policy were not changed.
+
+GQ-03 is a future supporting milestone after GQ-01. It records the owner's
 long-term vision for smooth global-to-regional-to-city satellite exploration,
 recognizable city/neighbourhood geography, coordinate-authoritative event
 markers, progressive loading, licensing/attribution research, performance,
 fallbacks and owner visual acceptance. MapTiler, Mapbox and other suitable
 alternatives are research candidates only. No provider, architecture,
 dependency or implementation is selected. Separate explicit owner
-authorization is required before GQ-02 research or implementation begins;
-eventual implementation should follow GQ-01 owner acceptance. GQ-01 remains
-the active workstream and P3-02 remains NOT STARTED.
+authorization is required before GQ-03 research or implementation begins;
+eventual implementation should follow GQ-01 owner acceptance. GQ-03 remains
+future work and unauthorized; P3-02 remains NOT STARTED.
 
 P3-02 scope is now documented: MET Norway is the primary global weather
 provider; EONET may be implemented under a fail-closed publication boundary

@@ -34,6 +34,9 @@ src/
     events/
       event.ts
       fixtures.ts
+      EventRow.tsx
+      EventDetails.tsx
+      eventPresentation.ts
     data/
       usgs/
         fixtures.ts
@@ -47,6 +50,7 @@ src/
       GlobeView.tsx
       GlobeRenderer.tsx
       GlobeRenderer.test.tsx
+      chooserPosition.ts
       picking.ts
       picking.test.ts
       earth-texture.svg
@@ -55,26 +59,34 @@ src/
     global.css
   test/
     setup.ts
+SvgIcons/
+  earthquakes.svg
 ```
 
 ## Entry points and boundaries
 
 - `index.html` provides document metadata and the React mount element.
 - `src/main.tsx` loads global styling and mounts the app in React Strict Mode.
-- `src/app/App.tsx` owns deterministic fixture state, category visibility,
-  selected event identity, the accessible event list, and event details.
+- `src/app/App.tsx` owns fixture/live event merging, category visibility,
+  search, category-aware sorting, selected event identity, and the event
+  ledger/details.
+- `src/app/events/eventPresentation.ts` provides shared event search, ordering,
+  provenance labels, and row text/time formatting. `EventRow.tsx` is shared by
+  the ledger and chooser; `EventDetails.tsx` displays the selected event's
+  available facts and source information.
 - `src/app/events/event.ts` defines local event/category types, labels, and
   marker colors; `fixtures.ts` contains local-only demonstration records.
 - `src/app/globe/GlobeView.tsx` owns the globe section, empty-data state,
   WebGL availability check, lazy-loading boundary, retryable fallback, and
-  ambiguous-marker chooser.
+  anchored, searchable ambiguous-marker chooser.
 - `src/app/globe/GlobeRenderer.tsx` owns the `react-globe.gl` instance,
   pointer rotation and zoom controls, camera reset and limits, responsive
   sizing, reduced-motion behavior, WebGL context-loss recovery, category
   particle layers, and the replaceable screen-space picker.
 - `src/app/globe/picking.ts` contains pure CSS-pixel hit testing, visible-
   surface exclusion, tunable thresholds, and pointer-gesture suppression.
-- `src/app/globe/earth-texture.svg` is a local procedural Earth asset.
+`src/app/globe/earth-texture.svg` is a local procedural Earth asset.
+`SvgIcons/earthquakes.svg` is used only by the Earthquakes Layers control.
 - `src/styles/global.css` defines the initial dark-first tokens, responsive
   shell styling, focus outline, and reduced-motion handling.
 - `src/app/App.test.tsx`, `GlobeRenderer.test.tsx`, and `picking.test.ts`
@@ -264,7 +276,7 @@ scaffolded.
   events change and context restoration. Selected styling is applied
   independently and never overrides geographic visibility. Owner visual
   acceptance is complete.
-- GQ-02 Progressive Geographic Detail & City-Level Exploration is a future
+- GQ-03 Progressive Geographic Detail & City-Level Exploration is a future
   supporting milestone after GQ-01. It documents the owner's long-term vision
   for smooth global-to-regional-to-city satellite exploration while keeping
   Globe.GL/`react-globe.gl` as the current engine. It does not authorize a
@@ -273,7 +285,7 @@ scaffolded.
   remains authoritative; future markers must remain geographically anchored
   at every zoom level. MapTiler, Mapbox and other legally suitable alternatives
   are research candidates only. Separate explicit owner authorization is
-  required before GQ-02 research or implementation begins, and eventual
+  required before GQ-03 research or implementation begins, and eventual
   implementation should follow GQ-01 owner acceptance.
 - See [DECISIONS.md](./DECISIONS.md) for stack compatibility evidence and
   alternatives.

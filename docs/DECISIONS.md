@@ -260,7 +260,7 @@ optional local AI, and PWA scope before their relevant implementation.
   pipeline was structurally correct. Normal/view-direction convention or
   cameraPosition uniform behavior remains unresolved.
 
-## ADR-009: GQ-02 progressive geographic detail and city-level exploration
+## ADR-009: GQ-03 progressive geographic detail and city-level exploration
 
 - **Status:** Owner-approved future supporting roadmap addition.
 - **Date:** 2027-01-01.
@@ -269,11 +269,14 @@ optional local AI, and PWA scope before their relevant implementation.
   The product owner wants future smooth zoom from the global Earth to
   recognizable regional and city/neighbourhood satellite imagery while
   preserving one continuous Earth experience.
-- **Decision:** Add future supporting milestone GQ-02 — Progressive Geographic
+- **Decision:** Add future supporting milestone GQ-03 — Progressive Geographic
   Detail & City-Level Exploration after GQ-01 in the supporting roadmap.
-  GQ-02 remains NOT STARTED. It does not interrupt or replace GQ-01, does not
-  authorize research or implementation, and does not alter P3-02's NOT STARTED
-  status.
+  GQ-03 remains NOT STARTED. Its identifier was updated on 2027-01-02 when
+  GQ-02 was assigned to the separately authorized High-Density Event
+  Information Experience; this change does not alter the geographic
+  milestone's scope or gates. GQ-03 does not interrupt or replace GQ-01, does
+  not authorize research or implementation, and does not alter P3-02's NOT
+  STARTED status.
 - **Target experience:** Smooth zoom from the existing NASA Blue Marble global
   Earth to higher-resolution regional imagery and recognizable city/
   neighbourhood geography. Street-level and individual-building-level
@@ -295,10 +298,11 @@ optional local AI, and PWA scope before their relevant implementation.
   Do not introduce visual offsets or approximate positioning to compensate
   for imagery transitions.
 - **Authorization gate:** Separate explicit owner authorization is required
-  before GQ-02 research or implementation begins. Eventual implementation
+  before GQ-03 research or implementation begins. Eventual implementation
   should be planned only after current GQ-01 work reaches owner acceptance.
-- **Consequences:** GQ-02 is preserved as a future long-term vision, not an
-  active task. GQ-01 remains the active workstream. P3-02 remains NOT STARTED.
+- **Consequences:** GQ-03 is preserved as a future long-term vision, not an
+  active task. GQ-01 remains a separate globe-quality workstream. P3-02
+  remains NOT STARTED.
   No dependency, provider, API, image download, UI, test or implementation
   work occurs as part of this decision.
 

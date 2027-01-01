@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GlobeView, type GlobeViewpoint } from "./GlobeView";
+import GlobeRenderer from "./GlobeRenderer";
 import {
   EVENT_CATEGORY_COLORS,
   EVENT_CATEGORIES,
@@ -231,6 +232,32 @@ describe("GlobeRenderer integration", () => {
     tap(canvas, 310, 220);
 
     expect(onSelectEvent).toHaveBeenCalledWith(fixture.id);
+  });
+
+  it("anchors an overlapping-marker chooser at the pointer location", async () => {
+    const onAmbiguousPick = vi.fn();
+    render(
+      <GlobeRenderer
+        events={[fixture, { ...fixture, id: "test-marker-second" }]}
+        onAmbiguousPick={onAmbiguousPick}
+        onRestoreComplete={vi.fn()}
+        onSelectEvent={vi.fn()}
+        onViewChange={vi.fn()}
+        restoreRequest={null}
+        selectedEventId={null}
+      />,
+    );
+
+    const canvas = await screen.findByTestId("globe-canvas");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Reset view" })).toBeEnabled(),
+    );
+    tap(canvas, 310, 220);
+
+    expect(onAmbiguousPick).toHaveBeenCalledWith({
+      eventIds: ["test-marker", "test-marker-second"],
+      anchor: { x: 310, y: 220 },
+    });
   });
 
   it("uses the cinematic Earth visual configuration", async () => {

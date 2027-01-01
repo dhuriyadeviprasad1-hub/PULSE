@@ -12,6 +12,15 @@ import {
   type PulseEvent,
 } from "./events/event";
 import { PULSE_EVENT_FIXTURES } from "./events/fixtures";
+import { EventDetails } from "./events/EventDetails";
+import { EventRow } from "./events/EventRow";
+import earthquakesIcon from "../../SvgIcons/earthquakes.svg";
+import {
+  filterEvents,
+  isLiveUsgsEvent,
+  sortEvents,
+  type EventSortMode,
+} from "./events/eventPresentation";
 import { createUsgsAdapter } from "./data/usgs/usgsAdapter";
 import {
   DEFAULT_USGS_PUBLICATION_POLICY,
@@ -27,6 +36,8 @@ type SelectionSnapshot = {
   view: GlobeViewpoint;
   categories: Set<EventCategory>;
   liveUsgsEnabled: boolean;
+  searchQuery: string;
+  sortMode: EventSortMode;
 };
 
 type AppProps = {
@@ -125,7 +136,10 @@ function createDevLongListFixtures(): readonly PulseEvent[] {
       category,
       title: `Layout placeholder ${String(number).padStart(2, "0")}`,
       summary: "Test-only long-list fixture.",
-      locationName: "Test location",
+      locationName:
+        index === 0
+          ? "Remote South Pacific fracture zone near the outer boundary of the extended seamount chain"
+          : "Test location",
       latitude: -55 + ((index * 11) % 110),
       longitude: -160 + ((index * 29) % 320),
       occurredAt: `2026-12-${String(20 - (index % 20)).padStart(2, "0")}T00:00:00.000Z`,
@@ -172,6 +186,8 @@ export function App({
   const [selectedEventId, setSelectedEventId] = useState<string | null>(
     getDevInitialSelectedEventId,
   );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortMode, setSortMode] = useState<EventSortMode>("significant");
   const [restoreRequest, setRestoreRequest] = useState<RestoreRequest | null>(
     null,
   );
@@ -203,7 +219,9 @@ export function App({
       liveUsgsEnabled && visibleCategories.has("earthquake")
         ? liveUsgs.eligibleEvents
         : [];
-    return [...fixtures, ...live];
+    const eventsById = new Map(fixtures.map((event) => [event.id, event]));
+    live.forEach((event) => eventsById.set(event.id, event));
+    return [...eventsById.values()];
   }, [
     effectiveFixtureEvents,
     liveUsgs.eligibleEvents,
@@ -220,10 +238,16 @@ export function App({
       ) as Record<EventCategory, number>,
     [visibleEvents],
   );
+  const filteredEvents = useMemo(
+    () => filterEvents(visibleEvents, searchQuery),
+    [searchQuery, visibleEvents],
+  );
+  const sortedEvents = useMemo(
+    () => sortEvents(filteredEvents, sortMode),
+    [filteredEvents, sortMode],
+  );
   const selectedEvent =
-    effectiveFixtureEvents.find((event) => event.id === selectedEventId) ??
-    liveUsgs.eligibleEvents.find((event) => event.id === selectedEventId) ??
-    null;
+    filteredEvents.find((event) => event.id === selectedEventId) ?? null;
 
   const selectEvent = (eventId: string) => {
     if (eventId === selectedEventId) {
@@ -234,6 +258,8 @@ export function App({
         view: { ...currentViewRef.current },
         categories: new Set(visibleCategories),
         liveUsgsEnabled,
+        searchQuery,
+        sortMode,
       };
     }
     setSelectedEventId(eventId);
@@ -259,7 +285,7 @@ export function App({
     setLiveUsgsEnabled(next);
     if (
       !next &&
-      selectedEvent?.sourceName === "U.S. Geological Survey"
+      selectedEvent && isLiveUsgsEvent(selectedEvent)
     ) {
       setSelectedEventId(null);
       selectionSnapshotRef.current = null;
@@ -270,6 +296,8 @@ export function App({
     const snapshot = selectionSnapshotRef.current;
     if (snapshot) {
       setVisibleCategories(new Set(snapshot.categories));
+      setSearchQuery(snapshot.searchQuery);
+      setSortMode(snapshot.sortMode);
       setRestoreRequest({
         id: ++restoreIdRef.current,
         view: snapshot.view,
@@ -289,12 +317,12 @@ export function App({
   useEffect(() => {
     if (
       selectedEventId &&
-      !visibleEvents.some((event) => event.id === selectedEventId)
+      !filteredEvents.some((event) => event.id === selectedEventId)
     ) {
       setSelectedEventId(null);
       selectionSnapshotRef.current = null;
     }
-  }, [selectedEventId, visibleEvents]);
+  }, [filteredEvents, selectedEventId]);
 
   useEffect(() => {
     if (!selectedEventId) {
@@ -314,7 +342,7 @@ export function App({
         behavior: "auto",
       });
     }
-  }, [selectedEventId, visibleEvents]);
+  }, [selectedEventId, sortedEvents]);
 
   return (
     <div className="app-shell">
@@ -350,10 +378,19 @@ export function App({
                       onChange={() => toggleCategory(category)}
                       type="checkbox"
                     />
-                    <span
-                      aria-hidden="true"
-                      className={`layer-symbol layer-symbol-${category}`}
-                    />
+                    {category === "earthquake" ? (
+                      <img
+                        alt=""
+                        aria-hidden="true"
+                        className="layer-earthquake-icon"
+                        src={earthquakesIcon}
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className={`layer-symbol layer-symbol-${category}`}
+                      />
+                    )}
                     <span className="layer-name">
                       {EVENT_CATEGORY_LABELS[category]}
                     </span>
@@ -376,7 +413,7 @@ export function App({
 
         <div className="globe-column">
           <GlobeView
-            events={visibleEvents}
+            events={filteredEvents}
             fixedUtcTimestamp={getDevSunUtc()}
             onSelectEvent={selectEvent}
             onViewChange={onViewChange}
@@ -390,16 +427,59 @@ export function App({
           <section className="event-list" aria-labelledby="event-list-title">
             <div className="panel-heading">
               <h2 id="event-list-title">Events</h2>
-              <span>{visibleEvents.length}</span>
+              <span>{sortedEvents.length}</span>
             </div>
-            {visibleEvents.length === 0 ? (
+            <div className="event-list-controls">
+              <label className="event-search">
+                <span className="visually-hidden">
+                  Search events by place, event ID, or source
+                </span>
+                <input
+                  aria-label="Search events by place, event ID, or source"
+                  onChange={(event) => setSearchQuery(event.currentTarget.value)}
+                  placeholder="Search events"
+                  type="search"
+                  value={searchQuery}
+                />
+              </label>
+              <div aria-label="Sort events" className="event-sort" role="group">
+                <button
+                  aria-pressed={sortMode === "significant"}
+                  onClick={() => setSortMode("significant")}
+                  type="button"
+                >
+                  Significant
+                </button>
+                <button
+                  aria-pressed={sortMode === "newest"}
+                  onClick={() => setSortMode("newest")}
+                  type="button"
+                >
+                  Newest
+                </button>
+              </div>
+              <p
+                aria-atomic="true"
+                aria-live="polite"
+                className="event-result-count"
+                role="status"
+              >
+                Showing {sortedEvents.length}{" "}
+                {sortedEvents.length === 1 ? "event" : "events"}
+                {searchQuery.trim() &&
+                  ` of ${visibleEvents.length} ${visibleEvents.length === 1 ? "event" : "events"}`}
+              </p>
+            </div>
+            {sortedEvents.length === 0 ? (
               <p className="empty-list" role="status">
-                No events match the enabled layers.
+                {visibleEvents.length === 0
+                  ? "No events match the enabled layers."
+                  : "No events match your search."}
               </p>
             ) : (
               <div className="event-list-scroll" ref={eventListRef}>
                 <ul>
-                  {visibleEvents.map((event) => (
+                  {sortedEvents.map((event) => (
                     <li
                       key={event.id}
                       ref={(node) => {
@@ -410,157 +490,18 @@ export function App({
                         }
                       }}
                     >
-                      <button
-                        aria-pressed={event.id === selectedEventId}
-                        className="event-list-item"
-                        onClick={() => selectEvent(event.id)}
-                        type="button"
-                      >
-                        <span className="event-item-title">{event.title}</span>
-                        <span className="event-item-meta">
-                          {EVENT_CATEGORY_LABELS[event.category]} ·{" "}
-                          {event.sourceName ?? "Local fixture"} ·{" "}
-                          {event.locationName ?? "Location unavailable"}
-                        </span>
-                      </button>
+                      <EventRow
+                        event={event}
+                        onSelect={selectEvent}
+                        selected={event.id === selectedEventId}
+                      />
                     </li>
                   ))}
                 </ul>
               </div>
             )}
           </section>
-
-          <section
-            className="event-details"
-            aria-labelledby="event-details-title"
-          >
-            <div className="panel-heading">
-              <h2 id="event-details-title">Event details</h2>
-              {selectedEvent && (
-                <button
-                  className="text-button"
-                  onClick={closeDetails}
-                  type="button"
-                >
-                  Close details
-                </button>
-              )}
-            </div>
-            {selectedEvent ? (
-              <div className="details-content">
-                <span className="category-label">
-                  {EVENT_CATEGORY_LABELS[selectedEvent.category]}
-                </span>
-                <h3>{selectedEvent.title}</h3>
-                <p>{selectedEvent.summary}</p>
-                <dl>
-                  <div>
-                    <dt>Location</dt>
-                    <dd>{selectedEvent.locationName}</dd>
-                  </div>
-                  <div>
-                    <dt>Fixture time</dt>
-                    <dd>
-                      <time dateTime={selectedEvent.occurredAt}>
-                        {new Date(selectedEvent.occurredAt).toLocaleString()}
-                      </time>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Source</dt>
-                    <dd>
-                      {selectedEvent.sourceUrl ? (
-                        <a
-                          href={selectedEvent.sourceUrl}
-                          rel="noreferrer"
-                          target="_blank"
-                        >
-                          {selectedEvent.sourceName ?? "Original source"}
-                        </a>
-                      ) : (
-                        selectedEvent.sourceName ?? "Local PULSE fixture"
-                      )}
-                    </dd>
-                  </div>
-                  {selectedEvent.sourceNetwork && (
-                    <div>
-                      <dt>Network</dt>
-                      <dd>{selectedEvent.sourceNetwork}</dd>
-                    </div>
-                  )}
-                  {selectedEvent.sourceStatus && (
-                    <div>
-                      <dt>Source status</dt>
-                      <dd>{selectedEvent.sourceStatus}</dd>
-                    </div>
-                  )}
-                  {selectedEvent.sourceType && (
-                    <div>
-                      <dt>Source type</dt>
-                      <dd>{selectedEvent.sourceType}</dd>
-                    </div>
-                  )}
-                  {selectedEvent.sourceId && (
-                    <div>
-                      <dt>Source ID</dt>
-                      <dd>{selectedEvent.sourceId}</dd>
-                    </div>
-                  )}
-                  {selectedEvent.magnitude !== undefined && (
-                    <div>
-                      <dt>Magnitude</dt>
-                      <dd>
-                        {selectedEvent.magnitude}
-                        {selectedEvent.magnitudeType
-                          ? ` ${selectedEvent.magnitudeType}`
-                          : ""}
-                      </dd>
-                    </div>
-                  )}
-                  {selectedEvent.depthKm !== undefined && (
-                    <div>
-                      <dt>Depth</dt>
-                      <dd>{selectedEvent.depthKm} km</dd>
-                    </div>
-                  )}
-                  {selectedEvent.sourceContributors &&
-                    selectedEvent.sourceContributors.length > 0 && (
-                      <div>
-                        <dt>Contributors</dt>
-                        <dd>
-                          {selectedEvent.sourceContributors.join(", ")}
-                        </dd>
-                      </div>
-                    )}
-                  {selectedEvent.updatedAt && (
-                    <div>
-                      <dt>Source updated</dt>
-                      <dd>
-                        <time dateTime={selectedEvent.updatedAt}>
-                          {new Date(selectedEvent.updatedAt).toLocaleString()}
-                        </time>
-                      </dd>
-                    </div>
-                  )}
-                  {selectedEvent.fetchedAt && (
-                    <div>
-                      <dt>Retrieved</dt>
-                      <dd>
-                        <time dateTime={selectedEvent.fetchedAt}>
-                          {new Date(selectedEvent.fetchedAt).toLocaleString()}
-                        </time>
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-              </div>
-            ) : (
-              <p className="empty-details">
-                Select an event from the list or globe to inspect its fixture
-                details.
-              </p>
-            )}
-          </section>
+          <EventDetails event={selectedEvent} onClose={closeDetails} />
         </aside>
       </main>
 

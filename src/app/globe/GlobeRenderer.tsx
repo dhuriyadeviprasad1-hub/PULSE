@@ -15,7 +15,11 @@ import {
   pickMarkerAt,
   type ProjectedMarker,
 } from "./picking";
-import type { GlobeViewpoint, RestoreRequest } from "./GlobeView";
+import type {
+  AmbiguousPickRequest,
+  GlobeViewpoint,
+  RestoreRequest,
+} from "./GlobeView";
 import {
   calculateSunPosition,
   type SunDirection,
@@ -47,7 +51,7 @@ type GlobeRendererProps = {
   events: readonly PulseEvent[];
   selectedEventId: string | null;
   onSelectEvent: (eventId: string) => void;
-  onAmbiguousPick: (eventIds: string[]) => void;
+  onAmbiguousPick: (request: AmbiguousPickRequest) => void;
   onViewChange: (view: GlobeViewpoint) => void;
   onRestoreComplete: (requestId: number) => void;
   restoreRequest: RestoreRequest | null;
@@ -599,7 +603,10 @@ export default function GlobeRenderer({
     if (pick.type === "select") {
       onSelectEvent(pick.eventId);
     } else if (pick.type === "choose") {
-      onAmbiguousPick(pick.candidates.map((candidate) => candidate.eventId));
+      onAmbiguousPick({
+        eventIds: pick.candidates.map((candidate) => candidate.eventId),
+        anchor: tap,
+      });
     }
   };
 

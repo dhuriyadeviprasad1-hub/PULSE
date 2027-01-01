@@ -36,6 +36,24 @@ owner explicitly approves the working prototype. P3-02 implementation
 remains deferred until GQ-01 acceptance and still requires explicit owner
 start authorization.
 
+**GQ-02 High-Density Event Information Experience: VERIFIED.** The authorized
+desktop redesign is implemented and checked without changing the globe,
+marker picking/visibility, USGS lifecycle, or publication boundary. The
+event ledger now has compact category-aware rows, search/counts and
+significant/newest sorting; the shared anchored overlap chooser supports
+search for groups above six; and event details show separate hero, facts and
+source/provenance tiers. The Earthquakes layer uses the supplied SVG while
+other layer icons and circular globe markers remain intact. Focused
+regressions cover filtering, sorting, long text, chooser placement/search/
+keyboard dismissal/focus return/selection, details and provenance. The full
+suite passed 96/96; typecheck, lint, production build and whitespace checks
+passed. The production build emits a >500 kB renderer-chunk warning.
+Desktop browser checks passed at 1280×720 and 1440×900 with
+live USGS data and fixtures, including both sort modes, live details, 3- and
+8-event overlaps, chooser-local search, a long location and no-match results.
+The owner visual review remains pending; broader cross-browser/hardware and
+mobile verification remain outstanding. See [TASKS.md](./TASKS.md#gq-02--high-density-event-information-experience).
+
 **GQ-01E continuous-space Observatory UI: IMPLEMENTED — NOT VERIFIED.**
 The owner-approved continuous-space desktop-first shell is implemented.
 The full page uses one near-black background; the header carries PULSE,
@@ -196,18 +214,28 @@ and selected class independence. Full tests, typecheck, lint and build pass.
 Fresh refined screenshots and contact sheet were created. Owner visual
 acceptance is complete.
 
-**GQ-02 future supporting milestone: DOCUMENTED — NOT STARTED.**
+**GQ-02 High-Density Event Information Experience: VERIFIED — OWNER
+AUTHORIZED 2027-01-02.** The owner authorized the Observatory information-
+architecture redesign while preserving the globe renderer, appearance,
+markers, data lifecycle and publication boundaries. The task ID was
+reconciled before implementation: GQ-02 names this UI task, and the former
+future geographic-detail milestone is GQ-03. Implementation, automated
+regressions and required desktop browser checks passed; owner visual
+acceptance remains pending. Exact evidence is recorded in [TASKS.md](./TASKS.md#gq-02--high-density-event-information-experience).
+
+**GQ-03 future supporting milestone: DOCUMENTED — NOT STARTED.**
 The product owner's long-term vision for progressive geographic detail and
-city-level exploration is recorded as future supporting milestone GQ-02.
+city-level exploration is recorded as future supporting milestone GQ-03.
 It follows GQ-01 in the supporting roadmap and remains separate from current
-GQ-01 work. GQ-02 targets smooth zoom from the existing NASA Blue Marble
-global Earth to regional and recognizable city-level satellite imagery,
+GQ-01 work and the GQ-02 information redesign. GQ-03 targets smooth zoom from
+the existing NASA Blue Marble global Earth to regional and recognizable
+city-level satellite imagery,
 without requiring street-level or individual-building-level exploration.
 The existing event coordinate model remains authoritative; future markers
 must remain anchored to the same latitude/longitude at every zoom level.
 MapTiler, Mapbox and other legally suitable alternatives are research
 candidates only. No provider, architecture, dependency or implementation is
-selected. Separate explicit owner authorization is required before GQ-02
+selected. Separate explicit owner authorization is required before GQ-03
 research or implementation begins, and eventual implementation should follow
 GQ-01 owner acceptance. P3-02 remains NOT STARTED.
 
@@ -437,9 +465,12 @@ not final acceptance. Fixed-time screenshots at 2024-03-20 12:00Z,
 Full tests, typecheck, lint and production build passed. The Sun lighting
 foundation remains IMPLEMENTED — NOT VERIFIED until owner review.
 
-GQ-02 is documented as a future supporting milestone after GQ-01. It does
-not change the current next action, does not authorize research or
-implementation, and does not alter P3-02's NOT STARTED status.
+GQ-02 is verified against its implementation and desktop-check criteria;
+owner visual acceptance remains pending. GQ-03 remains a future supporting
+milestone and is not authorized for research or implementation. The former
+GQ-02 geographic scope and its GQ-01 acceptance/owner-authorization gates
+remain unchanged under the GQ-03 identifier. Neither milestone changes
+P3-02's NOT STARTED status.
 
 The continuous-space GQ-01E implementation is ready for owner review. It is
 not final acceptance. Exact 1440×900 and 1280×720 selected and long-list

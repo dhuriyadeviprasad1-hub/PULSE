@@ -12,8 +12,9 @@ conditions, geolocated news and reported events, spaceflight launches, and,
 where reliable public data is available, internet measurement indicators.
 These are project goals, not live integrations. The current application uses
 deterministic local fixtures with an interactive globe, category layers, an
-accessible event list, and event details. No live data providers are
-connected. PULSE is not an emergency warning authority or a guaranteed
+accessible, searchable and sortable event ledger, an anchored overlap chooser,
+and tiered event details. No live data providers are publicly displayed.
+PULSE is not an emergency warning authority or a guaranteed
 real-time surveillance system.
 
 ## Project status
@@ -21,6 +22,8 @@ real-time surveillance system.
 The Phase 0 foundation and P1-03 neutral globe are verified. P1-04 fixture
 exploration is implemented but remains unverified pending a physical-phone
 tap test. Broader browser and hardware QA remains outstanding.
+GQ-02's desktop information experience is verified against implementation
+criteria; owner visual acceptance remains pending.
 
 The authoritative product and engineering requirements are in the
 [PULSE master specification](./PULSE_MASTER_SPEC.md). Read it before making
@@ -68,10 +71,10 @@ Vite prints the local development URL when the server starts.
 | `npm run typecheck` | Run strict TypeScript checking. |
 | `npm test` | Run the automated tests once. |
 
-The current tests cover fixture states, marker hit testing and gesture
-suppression, chooser interaction, selection synchronization, filtering,
-context-loss fallback, and picking with refreshed projections. No live API
-or provider behavior is tested.
+The tests cover fixture states, marker hit testing and gesture suppression,
+search and category-aware sorting, anchored chooser interaction, selection
+synchronization, details/source provenance, context-loss fallback, and
+picking with refreshed projections. Tests do not call live public APIs.
 
 ## Project documentation
 

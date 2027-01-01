@@ -2,12 +2,28 @@ import {
   Component,
   Suspense,
   lazy,
+  useCallback,
   useEffect,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
+  type KeyboardEvent,
+  type RefObject,
   type ReactNode,
 } from "react";
 import type { PulseEvent } from "../events/event";
+import { EVENT_CATEGORY_LABELS } from "../events/event";
+import { EventRow } from "../events/EventRow";
+import {
+  filterEvents,
+  sortEvents,
+} from "../events/eventPresentation";
+import {
+  positionChooser,
+  type ChooserBounds,
+} from "./chooserPosition";
+import type { ScreenPoint } from "./picking";
 
 export type GlobeViewpoint = {
   lat: number;
@@ -18,6 +34,11 @@ export type GlobeViewpoint = {
 export type RestoreRequest = {
   id: number;
   view: GlobeViewpoint;
+};
+
+export type AmbiguousPickRequest = {
+  eventIds: string[];
+  anchor: ScreenPoint;
 };
 
 const GlobeRenderer = lazy(() => import("./GlobeRenderer"));
@@ -108,60 +129,186 @@ function supportsWebGL2() {
 
 type MarkerChooserProps = {
   events: readonly PulseEvent[];
+  anchor: ScreenPoint;
+  boundsRef: RefObject<HTMLDivElement | null>;
+  selectedEventId: string | null;
   onChoose: (eventId: string) => void;
   onDismiss: () => void;
 };
 
-function MarkerChooser({ events, onChoose, onDismiss }: MarkerChooserProps) {
-  const firstOptionRef = useRef<HTMLButtonElement>(null);
+type ChooserPosition = ScreenPoint & {
+  width: number;
+  maxHeight: number;
+};
+
+function MarkerChooser({
+  events,
+  anchor,
+  boundsRef,
+  selectedEventId,
+  onChoose,
+  onDismiss,
+}: MarkerChooserProps) {
+  const chooserRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [position, setPosition] = useState<ChooserPosition | null>(null);
+  const filteredEvents = useMemo(
+    () => sortEvents(filterEvents(events, query), "significant"),
+    [events, query],
+  );
+
+  useLayoutEffect(() => {
+    const updatePosition = () => {
+      const boundsElement = boundsRef.current;
+      const chooser = chooserRef.current;
+      if (!boundsElement || !chooser) {
+        return;
+      }
+
+      const rect = boundsElement.getBoundingClientRect();
+      const bounds: ChooserBounds = {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+      };
+      const width = Math.max(180, Math.min(300, rect.width - 16));
+      const maxHeight = Math.max(120, Math.min(320, rect.height - 16));
+      const chooserRect = chooser.getBoundingClientRect();
+      const estimatedHeight =
+        72 + filteredEvents.length * 48 + (events.length > 6 ? 44 : 0);
+      const height = Math.min(
+        maxHeight,
+        chooserRect.height || estimatedHeight,
+      );
+      const coordinates = positionChooser(
+        anchor,
+        { width, height },
+        bounds,
+      );
+      const nextPosition = { ...coordinates, width, maxHeight };
+      setPosition((current) =>
+        current?.x === nextPosition.x &&
+        current.y === nextPosition.y &&
+        current.width === nextPosition.width &&
+        current.maxHeight === nextPosition.maxHeight
+          ? current
+          : nextPosition,
+      );
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    return () => window.removeEventListener("resize", updatePosition);
+  }, [
+    anchor.x,
+    anchor.y,
+    boundsRef,
+    events.length,
+    filteredEvents.length,
+  ]);
 
   useEffect(() => {
-    firstOptionRef.current?.focus();
-  }, []);
+    if (events.length > 6) {
+      searchRef.current?.focus();
+    } else {
+      chooserRef.current
+        ?.querySelector<HTMLButtonElement>("[data-chooser-event]")
+        ?.focus();
+    }
+  }, [events.length]);
+
+  useEffect(() => {
+    const dismissOutside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !chooserRef.current?.contains(event.target)
+      ) {
+        onDismiss();
+      }
+    };
+    const dismissOnGlobeZoom = (event: WheelEvent) => {
+      if (
+        event.target instanceof Node &&
+        !chooserRef.current?.contains(event.target)
+      ) {
+        onDismiss();
+      }
+    };
+    const dismissOnEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onDismiss();
+      }
+    };
+
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("wheel", dismissOnGlobeZoom, {
+      capture: true,
+      passive: true,
+    });
+    document.addEventListener("keydown", dismissOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("wheel", dismissOnGlobeZoom, true);
+      document.removeEventListener("keydown", dismissOnEscape);
+    };
+  }, [onDismiss]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+      return;
+    }
+    const eventButtons = Array.from(
+      chooserRef.current?.querySelectorAll<HTMLButtonElement>(
+        "[data-chooser-event]",
+      ) ?? [],
+    );
+    if (eventButtons.length === 0) {
+      return;
+    }
+
+    const activeElement = document.activeElement;
+    const currentIndex =
+      activeElement instanceof HTMLButtonElement
+        ? eventButtons.indexOf(activeElement)
+        : -1;
+    if (
+      currentIndex === -1 &&
+      activeElement !== searchRef.current
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const nextIndex =
+      event.key === "ArrowDown"
+        ? (currentIndex + 1) % eventButtons.length
+        : (currentIndex <= 0 ? eventButtons.length : currentIndex) - 1;
+    eventButtons[nextIndex]?.focus();
+  };
+
+  const categories = Array.from(
+    new Set(events.map((event) => EVENT_CATEGORY_LABELS[event.category])),
+  );
 
   return (
-    <div
-      className="marker-chooser-backdrop"
-      onClick={onDismiss}
-      role="presentation"
+    <section
+      aria-labelledby="marker-chooser-title"
+      className="marker-chooser"
+      onKeyDown={handleKeyDown}
+      ref={chooserRef}
+      role="dialog"
+      style={{
+        left: position?.x ?? anchor.x,
+        maxHeight: position?.maxHeight,
+        visibility: position ? "visible" : "hidden",
+        width: position?.width,
+        top: position?.y ?? anchor.y,
+      }}
     >
-      <section
-        aria-labelledby="marker-chooser-title"
-        aria-modal="true"
-        className="marker-chooser"
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            onDismiss();
-          } else if (event.key === "Tab") {
-            const buttons = Array.from(
-              event.currentTarget.querySelectorAll<HTMLButtonElement>(
-                "button",
-              ),
-            );
-            const firstButton = buttons[0];
-            const lastButton = buttons.at(-1);
-            if (
-              event.shiftKey &&
-              event.target === firstButton &&
-              lastButton
-            ) {
-              event.preventDefault();
-              lastButton.focus();
-            } else if (
-              !event.shiftKey &&
-              event.target === lastButton &&
-              firstButton
-            ) {
-              event.preventDefault();
-              firstButton.focus();
-            }
-          }
-        }}
-        role="dialog"
-      >
         <div className="panel-heading">
-          <h4 id="marker-chooser-title">Choose an overlapping event</h4>
+          <h3 id="marker-chooser-title">Overlapping events</h3>
           <button
             aria-label="Dismiss event chooser"
             className="text-button"
@@ -171,24 +318,49 @@ function MarkerChooser({ events, onChoose, onDismiss }: MarkerChooserProps) {
             Close
           </button>
         </div>
-        <p>Several fixture events are close together. Choose one to continue.</p>
-        <ul>
-          {events.map((event, index) => (
-            <li key={event.id}>
-              <button
-                className="chooser-option"
-                onClick={() => onChoose(event.id)}
-                ref={index === 0 ? firstOptionRef : undefined}
-                type="button"
-              >
-                <span>{event.title}</span>
-                <span>{event.locationName}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
+        <p aria-live="polite" className="chooser-count">
+          {query.trim()
+            ? `Showing ${filteredEvents.length} of ${events.length} events`
+            : `${events.length} events`}
+          {categories.length > 1 && (
+            <span className="chooser-categories">
+              {categories.join(" · ")}
+            </span>
+          )}
+        </p>
+        {events.length > 6 && (
+          <label className="chooser-search">
+            <span className="visually-hidden">
+              Search overlapping events
+            </span>
+            <input
+              aria-label="Search overlapping events"
+              onChange={(event) => setQuery(event.currentTarget.value)}
+              placeholder="Search this group"
+              ref={searchRef}
+              type="search"
+              value={query}
+            />
+          </label>
+        )}
+        {filteredEvents.length > 0 ? (
+          <ul>
+            {filteredEvents.map((event) => (
+              <li key={event.id}>
+                <EventRow
+                  className="chooser-event-row"
+                  data-chooser-event
+                  event={event}
+                  onSelect={onChoose}
+                  selected={event.id === selectedEventId}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="chooser-empty">No overlapping events match.</p>
+        )}
+    </section>
   );
 }
 
@@ -203,17 +375,49 @@ export function GlobeView({
 }: GlobeViewProps) {
   const [availability, setAvailability] =
     useState<Availability>("checking");
-  const [chooserEventIds, setChooserEventIds] = useState<string[] | null>(
+  const [chooserRequest, setChooserRequest] = useState<AmbiguousPickRequest | null>(
     null,
   );
+  const stageRef = useRef<HTMLDivElement>(null);
+  const focusReturnRef = useRef<HTMLElement | null>(null);
+  const hadChooserRef = useRef(false);
 
   useEffect(() => {
     setAvailability(supportsWebGL2() ? "available" : "unavailable");
   }, []);
 
   useEffect(() => {
-    setChooserEventIds(null);
+    setChooserRequest(null);
   }, [events]);
+
+  useEffect(() => {
+    if (chooserRequest) {
+      hadChooserRef.current = true;
+      return;
+    }
+    if (!hadChooserRef.current) {
+      return;
+    }
+    const returnTarget = focusReturnRef.current;
+    if (returnTarget?.isConnected) {
+      returnTarget.focus({ preventScroll: true });
+    } else {
+      stageRef.current?.focus({ preventScroll: true });
+    }
+    focusReturnRef.current = null;
+    hadChooserRef.current = false;
+  }, [chooserRequest]);
+
+  const openChooser = useCallback((request: AmbiguousPickRequest) => {
+    const activeElement = document.activeElement;
+    focusReturnRef.current =
+      activeElement instanceof HTMLElement && activeElement !== document.body
+        ? activeElement
+        : null;
+    setChooserRequest(request);
+  }, []);
+
+  const dismissChooser = useCallback(() => setChooserRequest(null), []);
 
   const retryWebGL = () => {
     setAvailability("checking");
@@ -240,7 +444,7 @@ export function GlobeView({
           </p>
         </details>
       </div>
-      <div className="globe-stage">
+      <div className="globe-stage" ref={stageRef} tabIndex={-1}>
         {availability === "checking" && (
           <p className="globe-loading" role="status">
             Preparing the globe…
@@ -264,7 +468,7 @@ export function GlobeView({
               <GlobeRenderer
                 events={events}
                 fixedUtcTimestamp={fixedUtcTimestamp}
-                onAmbiguousPick={setChooserEventIds}
+                onAmbiguousPick={openChooser}
                 onSelectEvent={onSelectEvent}
                 onRestoreComplete={onRestoreComplete}
                 onViewChange={onViewChange}
@@ -275,16 +479,19 @@ export function GlobeView({
           </GlobeLoadBoundary>
         )}
       </div>
-      {chooserEventIds && (
+      {chooserRequest && (
         <MarkerChooser
-          events={chooserEventIds
+          anchor={chooserRequest.anchor}
+          boundsRef={stageRef}
+          events={chooserRequest.eventIds
             .map((eventId) => events.find((event) => event.id === eventId))
             .filter((event): event is PulseEvent => event !== undefined)}
+          onDismiss={dismissChooser}
           onChoose={(eventId) => {
             onSelectEvent(eventId);
-            setChooserEventIds(null);
+            dismissChooser();
           }}
-          onDismiss={() => setChooserEventIds(null)}
+          selectedEventId={selectedEventId}
         />
       )}
     </section>

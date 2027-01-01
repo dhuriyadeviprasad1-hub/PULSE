@@ -20,18 +20,28 @@ live providers.
 
 ## Existing test coverage
 
-`src/app/App.test.tsx` covers the application shell, zero/one/many fixture
-events, WebGL-unavailable list behavior, synchronized selection, clearing
-selection when a category is hidden, restoring view/filter state when details
-close, and chooser keyboard/dismissal behavior.
+`src/app/App.test.tsx` covers the application shell and Earthquakes layer
+asset/accessibility, zero/one/many fixture events, WebGL-unavailable list
+behavior, synchronized selection, category/search filtering, result counts,
+significant/newest ordering, long details text, and restoring view/filter
+state when details close. Chooser coverage includes keyboard navigation,
+Escape/outside/zoom dismissal, focus return, local search and selection.
+
+`src/app/events/eventPresentation.test.ts` covers searches over location,
+event IDs/aliases and source identity, category-aware significance sorting,
+and newest-first ordering. The shared row and detail rendering are exercised
+through the App tests.
 
 `src/app/globe/picking.test.ts` covers isolated and far-side markers,
 close/exact overlaps, empty space, configurable thresholds, drag and cancelled
 gesture suppression, and pinch suppression.
 
 `src/app/globe/GlobeRenderer.test.tsx` covers canvas-relative marker picking,
-context-loss suppression and recovery, event-list availability during context
-loss, and fresh projections after viewport/camera changes and restoration.
+pointer-anchored overlap requests, unchanged circular category markers,
+context-loss suppression and recovery, event-list availability during
+context loss, and fresh projections after viewport/camera changes and
+restoration. `src/app/globe/chooserPosition.test.ts` covers chooser placement
+near the pick, flipping at edges, and clamping within bounds.
 
 `src/app/data/usgs/usgsAdapter.test.ts` covers valid USGS normalization,
 missing optional properties, malformed features, invalid GeoJSON, empty

@@ -17,7 +17,8 @@ after a visual prototype is reviewed.
 
 - CSS custom properties define dark navy surfaces, neutral text, and a
   restrained cyan accent.
-- The application shell adapts to narrow screens.
+- The application shell adapts to narrow screens, while desktop event-list
+  and details panels scroll independently.
 - A visible keyboard focus outline is defined.
 - A reduced-motion media query is present; no continuous animation is used.
 
@@ -40,6 +41,6 @@ review.
 ## Design decisions to document
 
 - Approved palette, typography, spacing, and component tokens: Pending review.
-- Responsive layout rules beyond the initial shell: Pending.
-- Interaction, focus, and reduced-motion behavior for future controls: Pending.
-- Prototype review and verification: Pending.
+- Product-wide palette, typography, spacing, and token review: Pending.
+- Dedicated mobile layout/picking verification: Deferred to the mobile phase.
+- GQ-02 owner visual acceptance: Pending; desktop implementation checks pass.

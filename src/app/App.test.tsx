@@ -9,7 +9,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "./App";
 import type { PulseEvent } from "./events/event";
-import type { GlobeViewpoint, RestoreRequest } from "./globe/GlobeView";
+import earthquakesIcon from "../../SvgIcons/earthquakes.svg";
+import type {
+  AmbiguousPickRequest,
+  GlobeViewpoint,
+  RestoreRequest,
+} from "./globe/GlobeView";
 import type { UsgsAdapterLike } from "./data/usgs/useUsgsEarthquakes";
 import type { UsgsFetchResult } from "./data/usgs/usgsAdapter";
 import type { UsgsPublicationPolicy } from "./data/usgs/publicationPolicy";
@@ -47,7 +52,7 @@ vi.mock("./globe/GlobeRenderer", async () => {
       selectedEventId,
     }: {
       events: readonly PulseEvent[];
-      onAmbiguousPick: (eventIds: string[]) => void;
+      onAmbiguousPick: (request: AmbiguousPickRequest) => void;
       onRestoreComplete: (requestId: number) => void;
       onSelectEvent: (eventId: string) => void;
       onViewChange: (view: GlobeViewpoint) => void;
@@ -86,14 +91,32 @@ vi.mock("./globe/GlobeRenderer", async () => {
             </button>
           ))}
           {events.length > 1 && (
-            <button
-              onClick={() =>
-                onAmbiguousPick(events.slice(1, 3).map((event) => event.id))
-              }
-              type="button"
-            >
-              Open mock chooser
-            </button>
+            <>
+              <button
+                onClick={() =>
+                  onAmbiguousPick({
+                    eventIds: events.slice(1, 3).map((event) => event.id),
+                    anchor: { x: 300, y: 200 },
+                  })
+                }
+                type="button"
+              >
+                Open mock chooser
+              </button>
+              {events.length > 6 && (
+                <button
+                  onClick={() =>
+                    onAmbiguousPick({
+                      eventIds: events.map((event) => event.id),
+                      anchor: { x: 300, y: 200 },
+                    })
+                  }
+                  type="button"
+                >
+                  Open full mock chooser
+                </button>
+              )}
+            </>
           )}
           <button onClick={() => setContextLost(true)} type="button">
             Simulate context loss
@@ -182,6 +205,34 @@ describe("PULSE application shell", () => {
       screen.getByRole("heading", { level: 1, name: "PULSE" }),
     ).toBeInTheDocument();
     expect(screen.getByText("The world never stops.")).toBeInTheDocument();
+  });
+
+  it("uses the earthquake SVG only for the Earthquakes layer control", () => {
+    render(<App />);
+
+    const layers = screen.getByRole("complementary", {
+      name: "Observatory layers",
+    });
+    const earthquakeCheckbox = within(layers).getByRole("checkbox", {
+      name: "Earthquakes",
+    });
+    const earthquakeIcon = earthquakeCheckbox.closest("label")?.querySelector("img");
+    expect(earthquakeIcon).toHaveAttribute("alt", "");
+    expect(earthquakeIcon).toHaveAttribute("aria-hidden", "true");
+    expect(earthquakeIcon).toHaveAttribute("src", earthquakesIcon);
+    expect(layers.querySelectorAll("img")).toHaveLength(1);
+    for (const [name, slug] of [
+      ["Natural hazards", "natural_disaster"],
+      ["Weather", "weather"],
+      ["Reported events", "news"],
+      ["Space launches", "space_launch"],
+      ["Internet measurements", "internet"],
+    ]) {
+      const checkbox = within(layers).getByRole("checkbox", { name });
+      const label = checkbox.closest("label");
+      expect(label?.querySelector(`.layer-symbol-${slug}`)).toBeInTheDocument();
+      expect(label?.querySelector("img")).toBeNull();
+    }
   });
 
   it("handles zero fixture events without inventing records", () => {
@@ -286,7 +337,7 @@ describe("PULSE application shell", () => {
 
     expect(
       screen.getByText(
-        "Select an event from the list or globe to inspect its fixture details.",
+        "Select an event from the list or globe to inspect its details.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -351,17 +402,39 @@ describe("PULSE application shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open mock chooser" }));
 
     const chooser = screen.getByRole("dialog", {
-      name: "Choose an overlapping event",
+      name: "Overlapping events",
     });
     expect(chooser).toBeInTheDocument();
-    expect(
-      within(chooser).getByRole("button", {
-        name: /Fixture event: coastal storm/,
-      }),
-    ).toHaveFocus();
+    const eventChoices = within(chooser).getAllByRole("button", {
+      name: /Fixture event/,
+    });
+    expect(eventChoices[0]).toHaveFocus();
+    fireEvent.keyDown(eventChoices[0], { key: "ArrowDown" });
+    expect(eventChoices[1]).toHaveFocus();
+    fireEvent.keyDown(eventChoices[1], { key: "ArrowUp" });
+    expect(eventChoices[0]).toHaveFocus();
 
     fireEvent.keyDown(chooser, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("dismisses the overlap chooser on outside input and restores focus", () => {
+    enableWebGL();
+    render(<App />);
+    const openChooser = screen.getByRole("button", {
+      name: "Open mock chooser",
+    });
+    openChooser.focus();
+    fireEvent.click(openChooser);
+    fireEvent.pointerDown(document.body);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(openChooser).toHaveFocus();
+
+    fireEvent.click(openChooser);
+    fireEvent.wheel(document.body);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(openChooser).toHaveFocus();
   });
 
   it("uses chooser selection for event details", () => {
@@ -379,6 +452,144 @@ describe("PULSE application shell", () => {
         level: 3,
         name: "Fixture event: coastal storm",
       }),
+    ).toBeInTheDocument();
+  });
+
+  it("searches overlapping groups and reports the remaining matches", () => {
+    enableWebGL();
+    const chooserFixtures = Array.from({ length: 7 }, (_, index) => ({
+      ...singleFixture,
+      id: `chooser-${index + 1}`,
+      title: `Chooser event ${index + 1}`,
+      locationName: `Chooser location ${index + 1}`,
+    }));
+    render(<App fixtureEvents={chooserFixtures} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open full mock chooser" }),
+    );
+
+    const chooser = screen.getByRole("dialog", {
+      name: "Overlapping events",
+    });
+    const search = within(chooser).getByRole("searchbox", {
+      name: "Search overlapping events",
+    });
+    expect(search).toHaveFocus();
+    fireEvent.change(search, { target: { value: "chooser event 7" } });
+
+    expect(within(chooser).getByText("Showing 1 of 7 events")).toBeInTheDocument();
+    expect(
+      within(chooser).getByRole("button", { name: /Chooser event 7/ }),
+    ).toBeInTheDocument();
+    expect(
+      within(chooser).queryByRole("button", { name: /Chooser event 1/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps event search active when opening and closing details", () => {
+    enableWebGL();
+    render(<App />);
+    const eventSearch = screen.getByRole("searchbox", {
+      name: "Search events by place, event ID, or source",
+    });
+    fireEvent.change(eventSearch, { target: { value: "coastal storm" } });
+
+    const eventsRegion = screen.getByRole("region", { name: "Events" });
+    expect(within(eventsRegion).getAllByRole("listitem")).toHaveLength(1);
+    fireEvent.click(
+      within(eventsRegion).getByRole("button", {
+        name: /Fixture event: coastal storm/,
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Close details" }));
+
+    expect(eventSearch).toHaveValue("coastal storm");
+    expect(within(eventsRegion).getAllByRole("listitem")).toHaveLength(1);
+
+    fireEvent.change(eventSearch, { target: { value: "no matching events" } });
+    expect(within(eventsRegion).getByText("Showing 0 events of 6 events"))
+      .toBeInTheDocument();
+    expect(
+      within(eventsRegion).getByText("No events match your search."),
+    ).toBeInTheDocument();
+    expect(within(eventsRegion).queryAllByRole("listitem")).toHaveLength(0);
+  });
+
+  it("applies significant and newest sorting to the visible event rows", () => {
+    enableWebGL();
+    const fixtures: PulseEvent[] = [
+      {
+        ...singleFixture,
+        id: "small-quake",
+        title: "Small quake",
+        occurredAt: "2026-12-31T10:00:00.000Z",
+        magnitude: 2,
+      },
+      {
+        ...singleFixture,
+        id: "large-quake",
+        title: "Large quake",
+        occurredAt: "2026-12-31T08:00:00.000Z",
+        magnitude: 5,
+      },
+      {
+        ...singleFixture,
+        id: "new-storm",
+        category: "natural_disaster",
+        title: "New storm",
+        occurredAt: "2027-01-01T10:00:00.000Z",
+      },
+    ];
+    render(<App fixtureEvents={fixtures} />);
+
+    const eventsRegion = screen.getByRole("region", { name: "Events" });
+    const getVisibleTitles = () =>
+      within(eventsRegion)
+        .getAllByRole("listitem")
+        .map((item) =>
+          item.querySelector(".event-row")?.getAttribute("aria-label")?.split(";")[0],
+        );
+    expect(getVisibleTitles()).toEqual([
+      "Large quake",
+      "Small quake",
+      "New storm",
+    ]);
+
+    fireEvent.click(within(eventsRegion).getByRole("button", { name: "Newest" }));
+    expect(within(eventsRegion).getByRole("button", { name: "Newest" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(getVisibleTitles()).toEqual([
+      "New storm",
+      "Small quake",
+      "Large quake",
+    ]);
+  });
+
+  it("preserves long event titles and locations in details", () => {
+    enableWebGL();
+    const longTitle = `Fixture event: ${"coastal seismic reading ".repeat(8).trimEnd()}`;
+    const longLocation = `Remote location ${"island chain ".repeat(10).trimEnd()}`;
+    const event = {
+      ...singleFixture,
+      title: longTitle,
+      locationName: longLocation,
+    };
+    render(<App fixtureEvents={[event]} />);
+
+    fireEvent.click(
+      within(screen.getByRole("region", { name: "Events" })).getByRole(
+        "button",
+        { name: /Fixture event: coastal seismic reading/ },
+      ),
+    );
+    expect(screen.getByRole("heading", { level: 3, name: longTitle }))
+      .toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Event details" })).getByText(
+        longLocation,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -477,7 +688,7 @@ describe("PULSE application shell", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "U.S. Geological Survey" }),
+      screen.getByRole("link", { name: "Open original USGS event" }),
     ).toHaveAttribute(
       "href",
       "https://earthquake.usgs.gov/earthquakes/eventpage/us7000test",
