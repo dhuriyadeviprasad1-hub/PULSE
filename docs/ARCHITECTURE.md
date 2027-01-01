@@ -200,6 +200,81 @@ scaffolded.
   markers, UI and renderer settings remain unchanged.
 - Future multiple globe appearances/user preference is a deferred enhancement.
   GQ-01B does not implement an appearance switching system or selector.
+- GQ-01C Sun lighting foundation is IMPLEMENTED — NOT VERIFIED. The
+  independent `sunPosition.ts` module calculates declination and subsolar
+  longitude from UTC Julian-day time using NOAA/Jean Meeus solar equations.
+  The subsolar point is converted to the exact Globe.GL scene coordinate
+  convention and normalized. The existing built-in Three.js
+  DirectionalLight receives that direction; no visible Sun object is created.
+  The existing AmbientLight is set to 0.30 to retain night-side surface
+  detail without flattening the terminator. The existing DirectionalLight
+  intensity is 1.12 for controlled highlights and dimensionality. Production
+  refreshes once per minute using current UTC. Fixed UTC
+  timestamps are injectable for tests/screenshots. Context restoration
+  reapplies the current direction. Owner visual acceptance is pending.
+- GQ-01 atmospheric blue rim is IMPLEMENTED — NOT VERIFIED. The existing
+  Globe.GL built-in atmosphere is a fixed-coefficient/power BackSide glow
+  shader with public color/altitude tuning only. A `#3b82c4` / altitude
+  `0.11` tuning trial remained gray/white at 20:51Z. A lightweight
+  `ShaderMaterial` Fresnel rim mesh is now added inside the existing
+  Globe.GL scene with a 1.025 radius shell, BackSide rendering,
+  `#3b82c4`, opacity `0.35`, power `2.6`, depth testing disabled and no
+  depth write. Built-in atmosphere is disabled. Direct
+  `three@0.188.0`/exact types support the custom mesh. Actual browser
+  20:51Z output still read gray/white, so the visual objective is not
+  accepted and owner review remains pending.
+- Controlled FrontSide/depthTest experiment: the custom rim changed only
+  from BackSide/depthTest=false to FrontSide/depthTest=true. Radius 1.025,
+  color #3b82c4, opacity 0.35, power 2.6, existing Fresnel expression,
+  NormalBlending, toneMapped=false, depthWrite=false and transparent behavior
+  remained unchanged. Temporary development instrumentation confirmed the
+  custom rim was the active Globe.GL scene child attached to the renderer
+  instance returned by `globe.renderer()`, with FrontSide=0,
+  depthTest=true, radius 102.5 for globe radius 100 and renderer info
+  24,048 triangles/two draw calls. Actual day/night/terminator/oblique
+  browser output remained gray/white. The diagnostic instrumentation was
+  removed.
+- Constant-colour pipeline isolation: a temporary constant strong-blue
+  fragment output with alpha `0.35` rendered visibly blue across the Earth
+  disk. This established that the custom ShaderMaterial, scene attachment,
+  renderer path, blending, color-space output and compositing can produce
+  visible blue. The constant-blue diagnostic was removed.
+- Silhouette-mask experiment: intended `#3b82c4` plus a simple
+  `max(dot(normal, viewDirection),0)` silhouette mask produced a blue veil
+  across the Earth disk rather than a concentrated edge. The mask was
+  removed and the original Fresnel expression restored.
+- Uniform inspection: rimColor was linear RGB
+  `(0.043735,0.223228,0.552011)`, hex `3b82c4`; renderer output color space
+  was `srgb`, toneMapping `0`, exposure `1`, material blending `1`
+  (NormalBlending), toneMapped=false and transparent=true. The uniform/color
+  pipeline was structurally correct. Normal/view-direction convention or
+  cameraPosition uniform behavior remains unresolved.
+- GQ-01D event marker visual redesign is VERIFIED — OWNER ACCEPTED. The
+  existing particle marker rendering was replaced by Globe.GL circular HTML
+  element dots using the existing event latitude/longitude/altitude values.
+  All categories use identical circular geometry and exact approved colours;
+  selected events receive a slightly larger dot, white ring and category halo.
+  Marker DOM elements are pointer-events none. Application-owned selection,
+  custom screen-space picking, projected coordinates, far-side exclusion,
+  drag suppression, overlap chooser and camera behavior remain unchanged.
+  The built-in HTML visibility modifier only updates the DOM element. A
+  manual far-side defect led to application-owned scene traversal that sets
+  CSS2DObject.visible and element.style.visibility from the existing camera/
+  coordinate visibility calculation on controls change, initial ready,
+  events change and context restoration. Selected styling is applied
+  independently and never overrides geographic visibility. Owner visual
+  acceptance is complete.
+- GQ-02 Progressive Geographic Detail & City-Level Exploration is a future
+  supporting milestone after GQ-01. It documents the owner's long-term vision
+  for smooth global-to-regional-to-city satellite exploration while keeping
+  Globe.GL/`react-globe.gl` as the current engine. It does not authorize a
+  renderer migration, provider selection, dependency, API integration,
+  imagery download or implementation. The existing event coordinate model
+  remains authoritative; future markers must remain geographically anchored
+  at every zoom level. MapTiler, Mapbox and other legally suitable alternatives
+  are research candidates only. Separate explicit owner authorization is
+  required before GQ-02 research or implementation begins, and eventual
+  implementation should follow GQ-01 owner acceptance.
 - See [DECISIONS.md](./DECISIONS.md) for stack compatibility evidence and
   alternatives.
 

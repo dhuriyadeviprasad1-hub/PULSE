@@ -149,7 +149,15 @@ function getDevInitialSelectedEventId(): string | null {
   if (!import.meta.env.DEV) {
     return null;
   }
+
   return new URLSearchParams(window.location.search).get("selected");
+}
+
+function getDevSunUtc(): string | undefined {
+  if (!import.meta.env.DEV) {
+    return undefined;
+  }
+  return new URLSearchParams(window.location.search).get("sunUtc") ?? undefined;
 }
 
 export function App({
@@ -369,6 +377,7 @@ export function App({
         <div className="globe-column">
           <GlobeView
             events={visibleEvents}
+            fixedUtcTimestamp={getDevSunUtc()}
             onSelectEvent={selectEvent}
             onViewChange={onViewChange}
             onRestoreComplete={completeRestore}

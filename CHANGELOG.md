@@ -5,6 +5,101 @@ Application features will be listed only after they are implemented.
 
 ## [Unreleased] - 2027-01-01
 
+- Isolated the GQ-01 atmospheric-rim colour pipeline. A temporary constant
+  strong-blue fragment output with alpha 0.35 rendered visibly blue across
+  the Earth disk in the actual browser. This established that the custom
+  ShaderMaterial, scene attachment, renderer path, blending, color-space
+  output and compositing can produce visible blue. A temporary intended
+  #3B82C4 uniform plus a simple view-angle silhouette mask produced a blue
+  veil across the disk rather than a concentrated edge. The mask and
+  constant-blue diagnostic were removed; the original Fresnel expression
+  was restored. Uniform inspection found rimColor linear RGB
+  (0.043735,0.223228,0.552011), hex 3B82C4; renderer output color space
+  srgb, toneMapping 0, exposure 1, material blending NormalBlending,
+  toneMapped=false and transparent=true. The uniform/color pipeline was
+  structurally correct. Normal/view-direction convention or cameraPosition
+  uniform behavior remains unresolved.
+- Controlled a GQ-01 atmospheric-rim rendering experiment. The custom rim
+  changed only from BackSide/depthTest=false to FrontSide/depthTest=true.
+  Radius 1.025, #3B82C4 color, opacity 0.35, Fresnel power 2.6, existing
+  Fresnel expression, NormalBlending, toneMapped=false, depthWrite=false and
+  transparent behavior remained unchanged. Temporary development
+  instrumentation confirmed the rim was the active Globe.GL scene child
+  attached to `globe.renderer()`, with FrontSide=0, depthTest=true,
+  radius 102.5 for globe radius 100 and renderer info 24,048 triangles/two
+  draw calls. Actual day/night/terminator/oblique browser output remained
+  gray/white rather than clearly blue. Earth surface was not covered by a
+  blue veil, rotation did not flicker, markers remained readable and
+  selection/details/camera synchronization remained unchanged. The
+  diagnostic instrumentation was removed. `npm ls three --all` showed one
+  root Three.js 0.188.0 instance and all renderer dependencies deduped;
+  Vite has no optimizeDeps/resolve.dedupe setting. A current reload did not
+  repeat the warning, while an earlier direct-import reload showed
+  `THREE.WARNING: Multiple instances of Three.js being imported.` No
+  bundler configuration change was made without evidence.
+- Added a GQ-01 atmospheric blue rim implementation attempt inside the
+  existing Globe.GL scene. The built-in Globe.GL atmosphere was audited;
+  public color/altitude tuning could not produce a clearly blue rim in the
+  actual 20:51Z browser render. A lightweight direct Three.js
+  `ShaderMaterial` Fresnel rim mesh now uses a 1.025 radius shell,
+  BackSide rendering, #3B82C4, opacity 0.35, power 2.6, depth testing
+  disabled and no depth write. Built-in atmosphere is disabled. Direct
+  `three@0.188.0` and exact type definitions support the mesh. Actual
+  browser output still read gray/white rather than clearly blue, so this
+  implementation is not visually accepted. Owner visual review remains
+  pending. Direct Three.js import emits the standard multiple-instances
+  development warning because Globe.GL bundles its own Three.js copy.
+  No runtime failure was observed.
+- Refined the existing GQ-01C invisible astronomical Sun lighting for a
+  more realistic cinematic Earth. DirectionalLight intensity changed from
+  the built-in default `1.0` to `1.12`; AmbientLight changed from `0.35` to
+  `0.30`. The astronomical UTC Sun calculation, NASA texture, atmosphere,
+  MeshPhong shininess, markers, camera and Observatory layout remain
+  unchanged. A `0.25` ambient trial was rejected because the 20:51Z night
+  view lost too much geographic context. Fixed-UTC desktop screenshots were
+  inspected at 2024-06-20 12:00Z daytime, 20:51Z nighttime and 06:00Z
+  near-terminator. No atmospheric rim, custom day/night shader, city-light
+  texture, cloud, visible Sun object or renderer change was introduced.
+- Implemented GQ-01D event marker visual redesign. Existing particle markers
+  now use identical CSS circular HTML dots positioned through the existing
+  event coordinates. The six current categories use exact approved colours:
+  #FF5B5B, #FFAD42, #35BDF2, #A78BFA, #42D6A0 and #6685FF. Selected events
+  receive a slightly larger dot, white ring and restrained category halo.
+  No animation was introduced. Marker DOM
+  elements are pointer-events none; custom screen-space picking, far-side
+  exclusion, drag suppression, overlap chooser, selection and camera behavior
+  remain unchanged. Full tests/typecheck/lint/build passed. Owner visual
+  acceptance, initially pending at implementation, is now VERIFIED — OWNER
+  ACCEPTED.
+- Corrected the GQ-01D selected HTML marker far-side visibility defect.
+  The built-in Globe.GL HTML visibility modifier only updated DOM element
+  visibility and did not reliably refresh CSS2DObject.visible after camera
+  rotation. The renderer now application-owned refreshes scene-object
+  visibility from the existing camera/coordinate calculation on controls
+  change, initial ready, events change and context restoration. Selected
+  styling is independent and never overrides geographic visibility.
+- Documented future supporting milestone GQ-02 — Progressive Geographic
+  Detail & City-Level Exploration after GQ-01 in the supporting roadmap.
+  GQ-02 preserves the owner's vision for smooth global-to-regional-to-city
+  satellite exploration, recognizable city/neighbourhood geography,
+  coordinate-authoritative event markers, progressive loading, licensing/
+  attribution research, performance/fallbacks and owner visual acceptance.
+  Street-level and individual-building-level exploration are not mandatory.
+  MapTiler, Mapbox and other suitable alternatives are research candidates
+  only; no provider, architecture, dependency or implementation is selected.
+  Separate explicit owner authorization is required before GQ-02 research or
+  implementation. GQ-01 remains active and P3-02 remains NOT STARTED.
+- Implemented the GQ-01C invisible astronomical Sun lighting foundation.
+  The existing Three.js DirectionalLight now receives a normalized UTC Sun
+  direction from an independent NOAA/Jean Meeus solar-position module.
+  Subsolar latitude/longitude converts to Globe.GL scene coordinates,
+  production refreshes once per minute, fixed UTC timestamps are injectable,
+  and context restoration reapplies the current direction. AmbientLight is
+  0.35 to retain night-side texture detail. No visible Sun object or shader
+  system was added. Exact 1440×900 fixed-time screenshots were captured at
+  2024-03-20 12:00Z, 2024-06-20 20:51Z and 2024-12-21 09:20Z.
+  Implementation is not verified or accepted; owner visual review remains
+  pending.
 - Implemented the owner-approved continuous-space Observatory UI for
   desktop-first review. The full page uses one near-black background,
   quiet header/status/footer, 200 px left and 300 px right columns,

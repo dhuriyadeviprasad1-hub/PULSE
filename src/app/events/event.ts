@@ -47,10 +47,10 @@ export const EVENT_CATEGORY_LABELS: Record<EventCategory, string> = {
 };
 
 export const EVENT_CATEGORY_COLORS: Record<EventCategory, string> = {
-  earthquake: "#f1ab66",
-  natural_disaster: "#f27872",
-  weather: "#69c8dd",
-  news: "#d8a0ed",
-  space_launch: "#8ecb91",
-  internet: "#92aaf3",
+  earthquake: "#FF5B5B",
+  natural_disaster: "#FFAD42",
+  weather: "#35BDF2",
+  news: "#A78BFA",
+  space_launch: "#42D6A0",
+  internet: "#6685FF",
 };

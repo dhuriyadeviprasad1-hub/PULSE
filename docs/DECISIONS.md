@@ -200,6 +200,108 @@ optional local AI, and PWA scope before their relevant implementation.
   cannot begin until GQ-01 acceptance. Existing data and fixture
   functionality must remain intact.
 
+- **GQ-01C Sun lighting implementation:** The Sun is an invisible Three.js
+  DirectionalLight using the existing Globe.GL built-in light. UTC timestamp
+  calculations use NOAA/Jean Meeus solar equations, UTC Julian-day math,
+  declination, equation-of-time and subsolar longitude. The subsolar
+  latitude/longitude is converted to the exact Globe.GL scene coordinate
+  convention `(cos(dec)*sin(lon), sin(dec), cos(dec)*cos(lon))` and
+  normalized. Production uses current UTC and refreshes every 60 seconds;
+  fixed timestamps are injectable for deterministic tests/screenshots.
+  AmbientLight intensity is 0.30 for night-side detail without destroying
+  geographic context. DirectionalLight intensity is 1.12 for controlled
+  highlights and dimensionality. Context restoration reapplies the current
+  direction and intensities. The implementation is
+  IMPLEMENTED — NOT VERIFIED; owner visual acceptance is pending.
+- **GQ-01C task-label collision:** The owner task dated 2027-01-01 explicitly
+  names “GQ-01C — Implement the invisible astronomical Sun lighting
+  foundation,” while the existing roadmap GQ-01C describes Earth visual
+  quality. This collision is recorded, not silently resolved. The Sun
+  foundation implementation is separate from the existing roadmap Earth
+  visual-quality scope.
+- **GQ-01 atmospheric blue rim:** The existing Globe.GL built-in atmosphere
+  uses fixed coefficient `0.1`, power `3.5`, hollow radius equal to the
+  globe, and public color/altitude tuning. A `#3b82c4` / altitude `0.11`
+  tuning trial remained gray/white at 20:51Z. A lightweight direct Three.js
+  `ShaderMaterial` Fresnel rim mesh was added inside the existing Globe.GL
+  scene with a 1.025 radius shell, BackSide rendering, `#3b82c4`, opacity
+  `0.35`, power `2.6`, depth testing disabled and no depth write.
+  Built-in atmosphere is disabled. Actual browser output still read
+  gray/white, so the visual objective is not accepted. Direct Three.js import
+  emits the standard multiple-instances development warning because
+  Globe.GL bundles its own Three.js copy. No runtime failure was observed.
+- **Controlled FrontSide/depthTest experiment:** The custom rim changed only
+  from BackSide/depthTest=false to FrontSide/depthTest=true. Radius 1.025,
+  color #3b82c4, opacity 0.35, power 2.6, existing Fresnel expression,
+  NormalBlending, toneMapped=false, depthWrite=false and transparent behavior
+  remained unchanged. Temporary development instrumentation confirmed the
+  rim was the active Globe.GL scene child attached to `globe.renderer()`,
+  with FrontSide=0, depthTest=true, radius 102.5 for globe radius 100 and
+  renderer info 24,048 triangles/two draw calls. Actual day/night/
+  terminator/oblique browser output remained gray/white. The diagnostic
+  instrumentation was removed. `npm ls three --all` showed one root Three.js
+  0.188.0 instance and all renderer dependencies deduped; Vite has no
+  optimizeDeps/resolve.dedupe setting. A current reload did not repeat the
+  warning, while an earlier direct-import reload showed the
+  multiple-instances warning. No bundler change was made without evidence.
+- **Constant-colour pipeline isolation:** A temporary constant strong-blue
+  fragment output with alpha `0.35` rendered visibly blue across the Earth
+  disk. This established that the custom ShaderMaterial, scene attachment,
+  renderer path, blending, color-space output and compositing can produce
+  visible blue. The constant-blue diagnostic was removed.
+- **Silhouette-mask experiment:** Intended `#3b82c4` plus a simple
+  `max(dot(normal, viewDirection),0)` silhouette mask produced a blue veil
+  across the Earth disk rather than a concentrated edge. The mask was
+  removed and the original Fresnel expression restored.
+- **Uniform inspection:** rimColor was linear RGB
+  `(0.043735,0.223228,0.552011)`, hex `3b82c4`; renderer output color space
+  was `srgb`, toneMapping `0`, exposure `1`, material blending `1`
+  (NormalBlending), toneMapped=false and transparent=true. The uniform/color
+  pipeline was structurally correct. Normal/view-direction convention or
+  cameraPosition uniform behavior remains unresolved.
+
+## ADR-009: GQ-02 progressive geographic detail and city-level exploration
+
+- **Status:** Owner-approved future supporting roadmap addition.
+- **Date:** 2027-01-01.
+- **Context:** The current NASA Blue Marble global texture provides a strong
+  cinematic global view but does not provide city-level geographic detail.
+  The product owner wants future smooth zoom from the global Earth to
+  recognizable regional and city/neighbourhood satellite imagery while
+  preserving one continuous Earth experience.
+- **Decision:** Add future supporting milestone GQ-02 — Progressive Geographic
+  Detail & City-Level Exploration after GQ-01 in the supporting roadmap.
+  GQ-02 remains NOT STARTED. It does not interrupt or replace GQ-01, does not
+  authorize research or implementation, and does not alter P3-02's NOT STARTED
+  status.
+- **Target experience:** Smooth zoom from the existing NASA Blue Marble global
+  Earth to higher-resolution regional imagery and recognizable city/
+  neighbourhood geography. Street-level and individual-building-level
+  exploration are not mandatory.
+- **Renderer boundary:** Keep Globe.GL and `react-globe.gl` as the current
+  rendering engine. No renderer migration is authorized. Future research may
+  investigate progressive tiles, multi-resolution texture/tile loading,
+  camera-driven material updates, smooth transitions, terrain, caching,
+  network/GPU/memory performance and fallbacks.
+- **Provider boundary:** MapTiler, Mapbox and other legally suitable alternatives
+  are research candidates only. No provider is selected. Before integration,
+  research commercial/non-commercial rights, attribution, API keys/accounts,
+  free-tier limits/pricing, caching/redistribution restrictions, global and
+  India city-level coverage/resolution, and intended-use terms. Google Earth
+  imagery is not assumed reusable.
+- **Geographic accuracy:** Existing event coordinates remain authoritative.
+  Satellite imagery must align with geographic coordinates. Event markers
+  must remain anchored to the same latitude/longitude at every zoom level.
+  Do not introduce visual offsets or approximate positioning to compensate
+  for imagery transitions.
+- **Authorization gate:** Separate explicit owner authorization is required
+  before GQ-02 research or implementation begins. Eventual implementation
+  should be planned only after current GQ-01 work reaches owner acceptance.
+- **Consequences:** GQ-02 is preserved as a future long-term vision, not an
+  active task. GQ-01 remains the active workstream. P3-02 remains NOT STARTED.
+  No dependency, provider, API, image download, UI, test or implementation
+  work occurs as part of this decision.
+
 ## ADR-002: Documentation authority and progress tracking
 
 - **Status:** Accepted.

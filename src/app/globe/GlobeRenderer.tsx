@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Globe, { type GlobeMethods } from "react-globe.gl";
+import * as THREE from "three";
 import {
   EVENT_CATEGORIES,
   EVENT_CATEGORY_COLORS,
@@ -15,30 +16,31 @@ import {
   type ProjectedMarker,
 } from "./picking";
 import type { GlobeViewpoint, RestoreRequest } from "./GlobeView";
+import {
+  calculateSunPosition,
+  type SunDirection,
+  type UtcTimestamp,
+} from "./sunPosition";
+import {
+  applyHtmlMarkerVisibility,
+  applySelectedMarkerClass,
+} from "./markerVisibility";
 
 const INITIAL_VIEW = { lat: 14, lng: 8, altitude: 2.15 };
 const GLOBE_MIN_DISTANCE = 2.2;
 const GLOBE_MAX_DISTANCE = 5;
 const MARKER_ALTITUDE = 0.02;
-const NO_PARTICLE_LABEL = () => "";
-const CINEMATIC_ATMOSPHERE_COLOR = "#4db6ce";
-const CINEMATIC_ATMOSPHERE_ALTITUDE = 0.09;
+const ATMOSPHERIC_RIM_COLOR = "#3b82c4";
+const ATMOSPHERIC_RIM_RADIUS_SCALE = 1.025;
+const ATMOSPHERIC_RIM_OPACITY = 0.35;
 const CINEMATIC_SHININESS = 18;
+const SUN_AMBIENT_INTENSITY = 0.3;
+const SUN_DIRECTIONAL_INTENSITY = 1.12;
+const SUN_REFRESH_INTERVAL_MS = 60_000;
 
 type ViewportSize = {
   width: number;
   height: number;
-};
-
-type MarkerParticle = PulseEvent & {
-  altitude: number;
-};
-
-type ParticleGroup = {
-  category: EventCategory | "selected";
-  color: string;
-  size: number;
-  points: MarkerParticle[];
 };
 
 type GlobeRendererProps = {
@@ -49,6 +51,7 @@ type GlobeRendererProps = {
   onViewChange: (view: GlobeViewpoint) => void;
   onRestoreComplete: (requestId: number) => void;
   restoreRequest: RestoreRequest | null;
+  fixedUtcTimestamp?: UtcTimestamp;
 };
 
 type GlobeMaterial = {
@@ -57,8 +60,70 @@ type GlobeMaterial = {
 };
 
 type SceneLike = {
+  add(object: THREE.Object3D): void;
   traverse(callback: (object: unknown) => void): void;
 };
+
+const ATMOSPHERIC_RIM_VERTEX_SHADER = `
+varying vec3 vWorldNormal;
+varying vec3 vWorldPosition;
+
+void main() {
+  vWorldNormal = normalize(mat3(modelMatrix) * normal);
+  vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+  vWorldPosition = worldPosition.xyz;
+  gl_Position = projectionMatrix * viewMatrix * worldPosition;
+}
+`;
+
+const ATMOSPHERIC_RIM_FRAGMENT_SHADER = `
+uniform vec3 rimColor;
+uniform float rimOpacity;
+
+varying vec3 vWorldNormal;
+varying vec3 vWorldPosition;
+
+void main() {
+  vec3 viewDirection = normalize(cameraPosition - vWorldPosition);
+  float fresnel = pow(
+    1.0 - abs(dot(normalize(vWorldNormal), viewDirection)),
+    2.6
+  );
+  float alpha = fresnel * rimOpacity;
+  gl_FragColor = vec4(rimColor, alpha);
+  #include <colorspace_fragment>
+}
+`;
+
+function createAtmosphericRim(globeRadius: number) {
+  const geometry = new THREE.SphereGeometry(
+    globeRadius * ATMOSPHERIC_RIM_RADIUS_SCALE,
+    128,
+    64,
+  );
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      rimColor: {
+        value: new THREE.Color(ATMOSPHERIC_RIM_COLOR),
+      },
+      rimOpacity: {
+        value: ATMOSPHERIC_RIM_OPACITY,
+      },
+    },
+    vertexShader: ATMOSPHERIC_RIM_VERTEX_SHADER,
+    fragmentShader: ATMOSPHERIC_RIM_FRAGMENT_SHADER,
+    side: THREE.FrontSide,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    toneMapped: false,
+  });
+  const rim = new THREE.Mesh(geometry, material);
+  rim.userData.pulseAtmosphericRim = true;
+  rim.renderOrder = 2;
+  rim.frustumCulled = false;
+  return rim;
+}
 
 function findGlobeMaterial(scene: SceneLike): GlobeMaterial | undefined {
   let material: GlobeMaterial | undefined;
@@ -83,6 +148,24 @@ function findGlobeMaterial(scene: SceneLike): GlobeMaterial | undefined {
   return material;
 }
 
+function applySunLighting(
+  globe: GlobeMethods,
+  direction: SunDirection,
+) {
+  const lights = globe.lights();
+  const ambientLight = lights.find((light) => light.type === "AmbientLight");
+  const directionalLight = lights.find(
+    (light) => light.type === "DirectionalLight",
+  );
+  if (ambientLight && "intensity" in ambientLight) {
+    ambientLight.intensity = SUN_AMBIENT_INTENSITY;
+  }
+  if (directionalLight && "intensity" in directionalLight) {
+    directionalLight.intensity = SUN_DIRECTIONAL_INTENSITY;
+  }
+  directionalLight?.position.set(direction.x, direction.y, direction.z);
+}
+
 function hasValidCoordinates(
   event: PulseEvent,
 ): event is PulseEvent & { latitude: number; longitude: number } {
@@ -95,6 +178,16 @@ function hasValidCoordinates(
     event.latitude <= 90 &&
     event.longitude >= -180 &&
     event.longitude <= 180
+  );
+}
+
+function isPulseEvent(value: object): value is PulseEvent {
+  return (
+    "id" in value &&
+    typeof value.id === "string" &&
+    "category" in value &&
+    typeof value.category === "string" &&
+    EVENT_CATEGORIES.includes(value.category as EventCategory)
   );
 }
 
@@ -131,6 +224,40 @@ function projectVisibleMarkers(
   });
 }
 
+function visibleMarkerIds(
+  globe: GlobeMethods,
+  events: readonly PulseEvent[],
+) {
+  const camera = globe.camera();
+  const globeRadius = globe.getGlobeRadius();
+  return new Set(
+    events
+      .filter(hasValidCoordinates)
+      .filter((event) =>
+        isPointVisibleFromCamera(
+          globe.getCoords(
+            event.latitude,
+            event.longitude,
+            MARKER_ALTITUDE,
+          ),
+          camera.position,
+          globeRadius,
+        ),
+      )
+      .map((event) => event.id),
+  );
+}
+
+function updateHtmlMarkerVisibility(
+  globe: GlobeMethods,
+  events: readonly PulseEvent[],
+) {
+  applyHtmlMarkerVisibility(
+    globe.scene() as unknown as SceneLike,
+    visibleMarkerIds(globe, events),
+  );
+}
+
 function useReducedMotion() {
   const [reducedMotion, setReducedMotion] = useState(
     () =>
@@ -158,12 +285,14 @@ export default function GlobeRenderer({
   onViewChange,
   onRestoreComplete,
   restoreRequest,
+  fixedUtcTimestamp,
 }: GlobeRendererProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const canvasCleanupRef = useRef<(() => void) | null>(null);
   const gestureTrackerRef = useRef<PointerGestureTracker | null>(null);
   const lastFocusedEventRef = useRef<string | null>(null);
+  const atmosphericRimRef = useRef<THREE.Mesh | null>(null);
   const [viewportSize, setViewportSize] = useState<ViewportSize>({
     width: 0,
     height: 0,
@@ -171,7 +300,16 @@ export default function GlobeRenderer({
   const [globeReady, setGlobeReady] = useState(false);
   const [contextLost, setContextLost] = useState(false);
   const [renderKey, setRenderKey] = useState(0);
+  const [sunTimestamp, setSunTimestamp] = useState<UtcTimestamp>(
+    () => fixedUtcTimestamp ?? Date.now(),
+  );
   const reducedMotion = useReducedMotion();
+  const sunDirectionRef = useRef<SunDirection>({ x: 0, y: 0, z: 1 });
+  const sunDirection = useMemo(
+    () => calculateSunPosition(sunTimestamp).direction,
+    [sunTimestamp],
+  );
+  sunDirectionRef.current = sunDirection;
 
   if (!gestureTrackerRef.current) {
     gestureTrackerRef.current = new PointerGestureTracker();
@@ -181,41 +319,63 @@ export default function GlobeRenderer({
     () => events.filter(hasValidCoordinates),
     [events],
   );
-  const particleGroups = useMemo(() => {
-    const groups: ParticleGroup[] = EVENT_CATEGORIES.flatMap((category) => {
-      const points = markerEvents
-        .filter(
-          (event) =>
-            event.category === category && event.id !== selectedEventId,
-        )
-        .map((event) => ({ ...event, altitude: MARKER_ALTITUDE }));
-
-      return points.length > 0
-        ? [
-            {
-              category,
-              color: EVENT_CATEGORY_COLORS[category],
-              size: 1.25,
-              points,
-            },
-          ]
-        : [];
-    });
-
-    const selectedEvent = markerEvents.find(
-      (event) => event.id === selectedEventId,
-    );
-    if (selectedEvent) {
-      groups.push({
-        category: "selected",
-        color: "#f6fbff",
-        size: 2.3,
-        points: [{ ...selectedEvent, altitude: MARKER_ALTITUDE }],
-      });
+  const markerEventsRef = useRef(markerEvents);
+  const selectedEventIdRef = useRef(selectedEventId);
+  markerEventsRef.current = markerEvents;
+  selectedEventIdRef.current = selectedEventId;
+  const createMarkerElement = useCallback((data: object) => {
+    if (!isPulseEvent(data)) {
+      throw new Error("Invalid PULSE marker data.");
     }
+    const event = data;
+    const element = document.createElement("div");
+    element.className = `pulse-marker pulse-marker-category-${event.category}`;
+    element.dataset.pulseMarkerId = event.id;
+    element.dataset.pulseMarkerCategory = event.category;
+    element.classList.toggle(
+      "is-selected",
+      event.id === selectedEventIdRef.current,
+    );
+    element.style.setProperty(
+      "--marker-color",
+      EVENT_CATEGORY_COLORS[event.category],
+    );
+    element.setAttribute("aria-hidden", "true");
 
-    return groups;
-  }, [markerEvents, selectedEventId]);
+    const shape = document.createElement("span");
+    shape.className = "pulse-marker-shape";
+    element.append(shape);
+    return element;
+  }, []);
+  useEffect(() => {
+    if (!globeReady || !globeRef.current) {
+      return;
+    }
+    applySelectedMarkerClass(
+      globeRef.current.scene() as unknown as SceneLike,
+      selectedEventId,
+    );
+  }, [globeReady, markerEvents, selectedEventId]);
+
+  useEffect(() => {
+    if (!globeReady || !globeRef.current) {
+      return;
+    }
+    updateHtmlMarkerVisibility(globeRef.current, markerEvents);
+  }, [globeReady, markerEvents]);
+
+  useEffect(() => {
+    if (fixedUtcTimestamp !== undefined) {
+      setSunTimestamp(fixedUtcTimestamp);
+      return;
+    }
+    setSunTimestamp(Date.now());
+    const timer = window.setInterval(
+      () => setSunTimestamp(Date.now()),
+      SUN_REFRESH_INTERVAL_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, [fixedUtcTimestamp]);
 
   useEffect(() => {
     const element = viewportRef.current;
@@ -280,10 +440,12 @@ export default function GlobeRenderer({
       material.shininess = CINEMATIC_SHININESS;
       material.needsUpdate = true;
     }
-    const directionalLight = globe
-      .lights()
-      .find((light) => light.type === "DirectionalLight");
-    directionalLight?.position.set(-1, 0.8, 1);
+    const scene = globe.scene() as unknown as SceneLike;
+    atmosphericRimRef.current?.removeFromParent();
+    const atmosphericRim = createAtmosphericRim(globeRadius);
+    atmosphericRimRef.current = atmosphericRim;
+    scene.add(atmosphericRim);
+    applySunLighting(globe, sunDirectionRef.current);
     globe.pointOfView(INITIAL_VIEW, 0);
     onViewChange(globe.pointOfView());
 
@@ -299,12 +461,19 @@ export default function GlobeRenderer({
       setGlobeReady(false);
     };
     const handleContextRestored = () => {
+      applySunLighting(globe, sunDirectionRef.current);
+      updateHtmlMarkerVisibility(globe, markerEventsRef.current);
+      applySelectedMarkerClass(
+        globe.scene() as unknown as SceneLike,
+        selectedEventIdRef.current,
+      );
       setContextLost(false);
       setGlobeReady(true);
       onViewChange(globe.pointOfView());
     };
     const handleControlsChange = () => {
       onViewChange(globe.pointOfView());
+      updateHtmlMarkerVisibility(globe, markerEventsRef.current);
     };
 
     canvas.addEventListener("webglcontextlost", handleContextLost);
@@ -319,7 +488,19 @@ export default function GlobeRenderer({
       controls.removeEventListener("change", handleControlsChange);
     };
     setGlobeReady(true);
+    updateHtmlMarkerVisibility(globe, markerEventsRef.current);
+    applySelectedMarkerClass(
+      globe.scene() as unknown as SceneLike,
+      selectedEventIdRef.current,
+    );
   }, [onViewChange]);
+
+  useEffect(() => {
+    if (!globeReady || !globeRef.current) {
+      return;
+    }
+    applySunLighting(globeRef.current, sunDirection);
+  }, [globeReady, sunDirection]);
 
   useEffect(() => {
     if (!globeReady || !restoreRequest) {
@@ -450,20 +631,15 @@ export default function GlobeRenderer({
             height={viewportSize.height}
             backgroundColor="#05070b"
             globeImageUrl={earthTextureUrl}
-            showAtmosphere
-            atmosphereColor={CINEMATIC_ATMOSPHERE_COLOR}
-            atmosphereAltitude={CINEMATIC_ATMOSPHERE_ALTITUDE}
+            showAtmosphere={false}
             animateIn={!reducedMotion}
             onGlobeReady={handleGlobeReady}
-            particlesData={particleGroups}
-            particlesList="points"
-            particleLat="latitude"
-            particleLng="longitude"
-            particleAltitude="altitude"
-            particleLabel={NO_PARTICLE_LABEL}
-            particlesColor="color"
-            particlesSize="size"
-            particlesSizeAttenuation={false}
+            htmlElementsData={markerEvents}
+            htmlLat="latitude"
+            htmlLng="longitude"
+            htmlAltitude={MARKER_ALTITUDE}
+            htmlElement={createMarkerElement}
+            htmlTransitionDuration={0}
           />
         )}
         {viewportSize.width === 0 && (

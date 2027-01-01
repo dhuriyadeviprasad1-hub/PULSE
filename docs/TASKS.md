@@ -531,12 +531,116 @@ planned and are not design decisions.
     separate third-party notice or source-specific unrestricted redistribution
     licence. Record this limitation; recheck immediately before public release.
 - **GQ-01C — Earth visual quality**
+  - **Current owner-task label collision:** The owner task dated 2027-01-01
+    explicitly names “GQ-01C — Implement the invisible astronomical Sun
+    lighting foundation.” The existing roadmap GQ-01C section below describes
+    Earth visual quality. This is a task-label collision, not an approval to
+    silently replace the existing Earth visual-quality scope. The Sun
+    foundation is IMPLEMENTED — NOT VERIFIED and pending owner review.
+    Existing roadmap GQ-01C Earth visual-quality scope remains unchanged.
   - After owner selection, implement the selected Earth appearance.
   - Improve texture/geographic detail, lighting/shading, atmosphere, and
     visual depth.
   - Evaluate close-zoom texture quality and establish a sensible zoom limit.
   - Preserve globe interactions.
+  - **Cinematic lighting refinement (2027-01-01):** The original current
+    configuration used the built-in Three.js DirectionalLight default
+    intensity `1.0`, AmbientLight `0.35`, and MeshPhong shininess `18`.
+    The existing astronomical Sun direction and UTC refresh remain unchanged.
+    The refinement sets DirectionalLight intensity `1.12` and AmbientLight
+    intensity `0.30`. The higher directional intensity adds controlled
+    highlight/dimensionality; the lower ambient preserves natural night
+    darkness while retaining recognizable geographic texture. A `0.25`
+    ambient trial was rejected because the 20:51Z night view became too
+    close to black and destroyed geographic context.
+  - **Fixed UTC visual review:** Desktop browser screenshots were inspected
+    at `2024-06-20T12:00:00Z` for daytime, `2024-06-20T20:51:00Z` for
+    nighttime, and `2024-06-20T06:00:00Z` for near-terminator separation.
+    The daytime view remained recognizable and controlled, the nighttime
+    view retained geographic context at ambient `0.30`, and the
+    near-terminator view showed a natural east/west light separation.
+    Event markers and Observatory layout remained readable/intact.
+  - **Out of scope:** No atmospheric rim glow, custom day/night shader,
+    city-light texture, cloud layer, visible Sun object or renderer change.
+  - **Atmospheric blue rim investigation (2027-01-01):**
+    `GlobeRenderer` currently uses Globe.GL's built-in atmosphere
+    `showAtmosphere`, `atmosphereColor` and `atmosphereAltitude`. The built-in
+    implementation is a BackSide `GlowMesh` shader with fixed coefficient
+    `0.1`, power `3.5`, hollow radius equal to the globe, and only public
+    color/altitude tuning. A `#3b82c4` / altitude `0.11` tuning trial was
+    inspected at 20:51Z but the rim remained gray/white.
+  - **Custom rim implementation:** A lightweight Three.js
+    `ShaderMaterial` Fresnel rim mesh was added inside the existing
+    Globe.GL scene. It uses a 1.025 radius shell, BackSide rendering,
+    `#3b82c4`, opacity `0.35`, power `2.6`, depth testing disabled,
+    and no depth write. Built-in atmosphere is disabled. A direct
+    `three@0.188.0` dependency and exact type definitions support the
+    custom mesh. The existing renderer, NASA texture, Sun calculation,
+    lighting intensities, markers, camera, selection and Observatory layout
+    remain unchanged.
+  - **Controlled FrontSide/depthTest experiment (2027-01-01):** The custom
+    rim was changed only from BackSide/depthTest=false to
+    FrontSide/depthTest=true. Radius 1.025, color #3b82c4, opacity 0.35,
+    Fresnel power 2.6, existing expression, NormalBlending, toneMapped=false,
+    depthWrite=false and transparent behavior remained unchanged.
+  - **Active-scene diagnostic:** Temporary development instrumentation
+    confirmed the custom rim was the active scene child of the Globe.GL scene,
+    attached to the renderer instance returned by `globe.renderer()`, had
+    FrontSide=0, depthTest=true, radius 102.5 for globe radius 100, and
+    renderer info showed two draw calls/24,048 triangles. The diagnostic
+    instrumentation was removed after the check.
+  - **Actual browser result:** Fixed UTC day, night and near-terminator
+    renders plus an oblique nighttime/terminator angle still showed a
+    gray/white rim rather than clearly blue. Earth surface was not covered
+    by a blue veil. The rim did not flicker or visibly break during rotation.
+    Event markers remained readable and list selection/details/camera
+    synchronization remained unchanged.
+  - **Three.js warning:** `npm ls three --all` showed one root Three.js
+    0.188.0 instance and all Globe.GL/ThreeGlobe/ThreeRenderObjects
+    dependencies deduped to it. Vite config has no optimizeDeps or
+    resolve.dedupe setting. A current reload did not repeat the warning,
+    while an earlier direct-import browser reload showed
+    `THREE.WARNING: Multiple instances of Three.js being imported.` The
+    warning source is Three.js Core's `window.__THREE__` marker. No
+    bundler configuration change was made without evidence.
+  - **Constant-colour pipeline isolation (2027-01-01):** A temporary
+    constant strong-blue fragment output with alpha `0.35` rendered visibly
+    blue across the Earth disk in the actual browser. This established that
+    the custom ShaderMaterial, scene attachment, renderer path, blending,
+    color-space output and compositing can produce visible blue. The
+    constant-blue diagnostic was removed.
+  - **Silhouette-mask experiment:** Restoring intended `#3b82c4` and
+    replacing Fresnel with a simple `max(dot(normal, viewDirection),0)`
+    silhouette mask produced a blue veil across the Earth disk rather than
+    a concentrated edge. The mask was removed and the original Fresnel
+    expression restored.
+  - **Uniform inspection:** The intended rimColor uniform was linear RGB
+    `(0.043735, 0.223228, 0.552011)`, hex `3b82c4`. Renderer output
+    color space was `srgb`, toneMapping `0`, exposure `1`, material
+    blending `1` (NormalBlending), toneMapped=false and transparent=true.
+    The uniform/color pipeline was therefore structurally correct.
+  - **Current conclusion:** The original Fresnel expression is not the sole
+    root cause. The simple silhouette mask also failed. Normal/view-direction
+    convention or cameraPosition uniform behavior remains the strongest
+    unresolved hypothesis. The production shader was restored.
+  - **Actual visual limitation:** Real desktop-browser renders at
+    2024-06-20 20:51Z still showed the rim as gray/white rather than a
+    clearly blue atmospheric rim. The structural custom mesh/shader tests
+    pass, but the visual objective is not accepted. Keep this task
+    `IMPLEMENTED — NOT VERIFIED` until owner review.
+  - **Remaining concern:** Direct Three.js import emits the standard
+    multiple-instances development warning because Globe.GL bundles its own
+    Three.js copy. This warning was observed in development; no runtime
+    failure was observed.
 - **GQ-01D — Event marker quality**
+  - **Status (2027-01-01):** VERIFIED — OWNER ACCEPTED. Existing
+    Globe.GL particles were replaced by CSS circular HTML markers positioned
+    by the existing latitude/longitude/altitude data. Six current categories
+    use exact approved colour-coded dots; selected events receive a slightly
+    larger dot, subtle white ring and category-coloured highlight. Existing
+    screen-space picking, coordinate projection, far-side exclusion, drag
+    suppression, overlap chooser and app-owned selection remain unchanged.
+    Owner visual acceptance is complete.
   - Increase marker visibility and category differentiation.
   - Consider category-specific shapes or visual treatments.
   - Improve selected-marker appearance.
@@ -549,6 +653,24 @@ planned and are not design decisions.
     continuous-space Observatory shell is implemented for desktop-first
     review, with the current renderer/picking/selection/publication
     architecture preserved. Owner review and final acceptance remain pending.
+  - **Camera focus investigation subtask (2027-01-01):** The owner task
+    label “GQ-01E — Camera Focus Investigation and Verification” collides
+    with the existing roadmap GQ-01E desktop UI refinement label. This
+    supporting subtask records the camera investigation without replacing
+    the existing GQ-01E scope. GQ-01E remains IMPLEMENTED — NOT VERIFIED
+    until owner acceptance.
+  - **Finding:** The earlier manual Seattle list-selection failure could not
+    be reproduced in the real desktop browser. URL-initialized Seattle
+    selection and list-row Seattle selection both visibly moved the selected
+    marker near the globe center. A geographically distant event selection,
+    direct globe-marker selection, reset, manual rotation and selected-marker
+    far/near visibility also behaved correctly. No confirmed production
+    camera defect was found, so production camera logic was not changed.
+  - **Regression tests:** Added renderer assertions for actual
+    `pointOfView` invocation, selected-event latitude/longitude, focus updates
+    when selection changes, focus requests before/after renderer readiness,
+    reset invocation, restoration invocation, and reduced-motion immediate
+    transition behavior.
   - Establish a cohesive premium dark global-intelligence-console design
     system.
   - Cover typography, spacing, colours/contrast, borders/surfaces, panels/
@@ -603,6 +725,133 @@ planned and are not design decisions.
   1280×720 selected and long-list screenshots, and direct camera
   focus/restoration assertions are recorded in PROGRESS. Owner visual
   acceptance is pending.
+- **GQ-01C Sun lighting evidence:** `sunPosition.ts` uses NOAA/Jean Meeus
+  solar equations for declination and equation-of-time, UTC Julian-day
+  conversion, subsolar longitude, and normalized Globe.GL scene-coordinate
+  direction. The existing built-in Three.js DirectionalLight is updated
+  from that direction; cinematic refinement uses DirectionalLight intensity
+  1.12 and AmbientLight intensity 0.30 to retain night-side texture detail.
+  Production uses current UTC and a 60-second
+  timer; fixed UTC timestamps are injectable through the renderer and
+  dev-only `?sunUtc=` query. Context restoration reapplies the current Sun
+  direction. Full tests, typecheck, lint and production build pass. Exact
+  1440×900 fixed-time screenshots at 2024-03-20 12:00Z,
+  2024-06-20 20:51Z and 2024-12-21 09:20Z were captured. Owner visual
+  review/acceptance is pending.
+- **GQ-01D marker redesign evidence:** `GlobeRenderer` now uses Globe.GL
+  HTML element markers for the existing event coordinates. All categories
+  use identical circular dots with exact approved colours and white outline
+  contrast. Selected events receive a slightly larger dot, subtle ring,
+  category-coloured halo and no animation.
+  Marker DOM elements are pointer-events none; custom screen-space picking
+  remains authoritative and continues to use the existing projected
+  coordinates, hit radius, far-side exclusion and drag suppression. Tests
+  cover category shape creation, stable coordinate props, selected class
+  presentation, existing picking/overlap/context-loss/camera behavior,
+  full suite, typecheck, lint and build. Fresh 1440×900 screenshots cover
+  normal multiple categories, selected event, overlap and day/night regions.
+  Owner visual acceptance remains pending.
+- **GQ-01D far-side visibility correction:** The built-in Globe.GL HTML
+  visibility modifier only updates the DOM element's visibility state.
+  The manual defect showed selected HTML markers could remain visible after
+  camera rotation because the CSS2DObject itself was not reliably updated
+  by the built-in callback. `GlobeRenderer` now application-owned refreshes
+  HTML marker visibility from the existing camera/coordinate visibility
+  calculation on controls change, initial ready, events change and context
+  restoration. It traverses scene objects, sets CSS2DObject.visible and
+  element.style.visibility for near/far state, and applies selected styling
+  independently through scene-object elements. Selected styling never
+  overrides geographic visibility. Automated tests cover selected/unselected
+  far-side hide/reappear and selected class independence.
+
+### GQ-02 — Progressive Geographic Detail & City-Level Exploration
+
+- [ ] **NOT STARTED — FUTURE SUPPORTING MILESTONE**
+- **Purpose:** Preserve the product owner's long-term vision for smooth,
+  progressive geographic exploration from the cinematic global Earth to
+  useful, recognizable city-level satellite imagery.
+- **Roadmap placement:** Future supporting milestone after GQ-01 and before
+  the later numbered implementation roadmap where the supporting roadmap is
+  listed. GQ-02 does not interrupt or replace GQ-01. GQ-01 remains the active
+  workstream. P3-02 remains NOT STARTED.
+- **Authorization gate:** GQ-02 requires a separate explicit owner
+  authorization before research or implementation begins. Its eventual
+  implementation should be planned only after current GQ-01 work reaches
+  owner acceptance.
+- **Product vision:** Google Earth is the visual and interaction reference
+  for geographic detail and smooth zooming, but PULSE does not need to
+  reproduce all of Google Earth. The agreed target is smooth zoom from a
+  cinematic global Earth down to useful, recognizable city-level satellite
+  imagery. Street-level and individual-building-level exploration are not
+  product requirements.
+- **Expected user experience:** An earthquake near Jabalpur, Madhya Pradesh,
+  India is one example. Selecting the event identifies its coordinates,
+  smoothly moves the camera toward it, progressively loads higher-resolution
+  regional imagery, and reaches recognizable city/neighbourhood geography.
+  The event marker remains anchored to the same latitude/longitude throughout
+  the transition. Zooming back out returns smoothly to the cinematic global
+  view. The result should feel like one continuous Earth, not unrelated maps
+  or screens.
+- **Intended detail levels**
+  - **Level 1 — Global:** Existing NASA Blue Marble texture, cinematic
+    lighting/atmosphere, global event visualization, and excellent
+    space-level visual quality.
+  - **Level 2 — Regional:** Higher-resolution satellite imagery with
+    recognizable rivers, lakes, terrain and land patterns, and a smooth
+    transition from global imagery.
+  - **Level 3 — City:** Recognizable urban layouts, roads and neighbourhood
+    patterns where coverage permits, useful geographic context around
+    events, and city-level satellite exploration. Individual buildings and
+    street-level inspection are not mandatory.
+- **Technical research direction:** Keep Globe.GL and `react-globe.gl` as the
+  current rendering engine; no renderer migration is authorized. Future
+  research may investigate progressive satellite imagery tiles,
+  multi-resolution texture/tile loading, existing Globe.GL compatibility,
+  camera-driven material updates, smooth transitions, geographic alignment,
+  terrain support, caching/network efficiency, GPU/memory performance,
+  loading/missing/offline/error fallbacks, and close-zoom marker behavior.
+- **Research candidates only:** MapTiler and Mapbox are potential research
+  candidates, along with other legally suitable alternatives. They are not
+  selected providers. Before any integration, research commercial/non-
+  commercial rights, attribution, API keys/accounts, free-tier limits,
+  pricing, tile caching/redistribution restrictions, global and India city-
+  level coverage/resolution, and whether terms permit intended PULSE use.
+  Google Earth imagery is not assumed reusable.
+- **Geographic accuracy:** The existing event coordinate model remains
+  authoritative. Satellite imagery must align with geographic coordinates,
+  and event markers must remain anchored to the same latitude/longitude at
+  every zoom level. Do not introduce visual marker offsets or approximate
+  positioning to compensate for imagery transitions. Future work must account
+  for texture/tile alignment, longitude wrapping/antimeridian handling,
+  polar/geographic coverage limits, camera focus/restoration, marker visibility
+  and selection at close zoom.
+- **Performance and UX:** Preserve the Cinematic Intelligence visual identity.
+  Avoid abrupt texture switches/loading flashes. Load higher-resolution
+  imagery progressively and avoid loading high resolution for the entire
+  Earth. Maintain responsive camera interaction, reasonable GPU/memory use,
+  graceful unavailable-imagery/network fallbacks, and existing event
+  selection/filtering/globe interactions. Desktop/laptop is the immediate
+  priority; mobile-specific optimization and comprehensive phone testing
+  remain under the established later mobile strategy.
+- **Future acceptance criteria**
+  - Smooth navigation among global, regional and city-level views.
+  - Meaningfully improved city-level imagery versus the current global
+    texture.
+  - Geographically correct imagery alignment.
+  - Stable event-marker coordinates and selection throughout zooming.
+  - Progressive loading without disruptive visual transitions.
+  - Acceptable performance and memory use.
+  - Appropriate source attribution and licensing compliance.
+  - Graceful unavailable-imagery/network failure handling.
+  - Owner visual acceptance of the city-level experience.
+- **Explicit exclusions:** No implementation, provider selection, dependency,
+  API integration, image download, UI implementation, tests or renderer
+  migration in this documentation task. Street-level and individual-building
+  exploration are not mandatory.
+- **Done when:** GQ-01 has reached owner acceptance; separate explicit owner
+  authorization permits GQ-02 research; provider/architecture/licensing
+  decisions are separately researched and approved; and GQ-02 acceptance
+  criteria pass. This milestone remains future and not started.
 
 ### P3-02 — Add natural-event and weather layers
 

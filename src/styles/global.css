@@ -386,6 +386,52 @@ label {
   touch-action: none;
 }
 
+.pulse-marker {
+  --marker-color: #ffffff;
+  position: relative;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  pointer-events: none;
+}
+
+.pulse-marker-shape {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 82%);
+  background: var(--marker-color);
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / 72%));
+  transition:
+    filter 120ms ease,
+    transform 120ms ease;
+}
+
+.pulse-marker.is-selected::before {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgb(255 255 255 / 92%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(5 7 11 / 72%),
+    0 0 8px var(--marker-color);
+  content: "";
+}
+
+.pulse-marker.is-selected .pulse-marker-shape {
+  width: 10px;
+  height: 10px;
+  border-color: #ffffff;
+  filter:
+    drop-shadow(0 0 2px #ffffff)
+    drop-shadow(0 0 5px var(--marker-color));
+  transform: scale(1.18);
+}
+
+
 .reset-view {
   position: absolute;
   bottom: -30px;
@@ -783,5 +829,11 @@ label {
     flex-direction: column;
     justify-content: center;
     gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-marker-shape {
+    transition: none;
   }
 }

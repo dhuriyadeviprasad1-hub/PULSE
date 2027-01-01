@@ -35,6 +35,10 @@ strategy; mobile usability remains a final-release requirement.
 | P2-04 USGS contributor publication rights | DEFERRED | External evidence and source-specific approval required. Not a P3-01 prerequisite. |
 | P3-01 EONET/weather source requirements | VERIFIED — RESEARCH/APPROVAL ONLY | EONET APPROVED WITH CONDITIONS for technical visualization. MET Norway global current/forecast plus NWS US-only supplemental weather APPROVED WITH CONDITIONS. Open-Meteo INSUFFICIENT EVIDENCE. Global severe-weather alerts remain unresolved. |
 | GQ-01 Globe and UI Visual Quality | IN PROGRESS | Owner-approved supporting roadmap addition before P3-02 implementation. GQ-01A audit complete; no source correction required. GQ-01B Concept B prototype implemented — not verified; exact NASA September 2004 texture now local; owner visual review pending. GQ-01C requires explicit prototype approval. P3-02 remains deferred until GQ-01 acceptance. |
+| GQ-01C invisible astronomical Sun lighting | IMPLEMENTED — NOT VERIFIED | UTC NOAA/Jean Meeus Sun-position module, fixed-time injection, one-minute production refresh, existing Three.js DirectionalLight integration, ambient night-side detail, context-restoration reapply and deterministic tests implemented. Cinematic refinement uses DirectionalLight 1.12 and AmbientLight 0.30; fixed-UTC desktop screenshots reviewed at daytime, nighttime and near-terminator. Owner visual review/acceptance pending. |
+| GQ-01 atmospheric blue rim | IMPLEMENTED — NOT VERIFIED | Built-in Globe.GL atmosphere audited; tuning trial remained gray/white. Lightweight direct Three.js Fresnel ShaderMaterial rim added inside existing scene with 1.025 radius, BackSide, #3b82c4, opacity 0.35, power 2.6, depth testing disabled and no depth write. Actual 20:51Z browser output still gray/white. Owner visual acceptance pending. |
+| GQ-01D event marker visual redesign | VERIFIED — OWNER ACCEPTED | Circular colour-coded HTML dots for all six categories, exact approved colours, selected larger dot/ring/halo, pointer-events-none visual layer, application-owned near/far visibility refresh, existing custom picking/selection behavior preserved. Full tests/typecheck/lint/build passed; owner visual acceptance complete. |
+| GQ-02 Progressive Geographic Detail & City-Level Exploration | FUTURE — NOT STARTED | Supporting milestone after GQ-01. Documents smooth global-to-regional-to-city satellite exploration, coordinate-authoritative markers, progressive loading, licensing/performance research, and owner visual acceptance. Separate explicit owner authorization required before research/implementation. No provider or architecture selected. |
 | P3-02 Add natural-event and weather layers | NOT STARTED — DEFERRED UNTIL GQ-01 ACCEPTANCE | MET Norway is the selected primary global weather provider. EONET remains conditionally approved with public live display/redistribution blocked. NWS is optional US-only supplemental/deferred. Open-Meteo excluded. Global severe-weather alerts excluded. |
 | Remaining product features | NOT STARTED | Live providers, timeline, search, and later dashboard functionality are not implemented. |
 
@@ -88,6 +92,28 @@ GQ-01C requires explicit owner prototype approval; GQ-01D improves event
 markers; GQ-01E refines the desktop console design system; GQ-01F defines
 acceptance. P3-02 implementation stays on hold until GQ-01 acceptance, with
 explicit owner start authorization still required.
+
+GQ-01D event marker visual redesign is VERIFIED — OWNER ACCEPTED. Existing
+particle markers were replaced by CSS circular HTML dots using the existing
+event coordinates and exact approved category colours. Selected events receive
+a slightly larger dot, white ring and category halo. Custom screen-space
+picking remains authoritative and unchanged. The built-in Globe.GL HTML
+visibility modifier only updated DOM element visibility; the manual far-side
+defect led to an application-owned scene-object visibility refresh that sets
+CSS2DObject.visible and element.style.visibility on camera change, initial
+ready, events change and context restoration. Full tests, typecheck, lint and
+build passed. Owner visual acceptance is complete.
+
+GQ-02 is a future supporting milestone after GQ-01. It records the owner's
+long-term vision for smooth global-to-regional-to-city satellite exploration,
+recognizable city/neighbourhood geography, coordinate-authoritative event
+markers, progressive loading, licensing/attribution research, performance,
+fallbacks and owner visual acceptance. MapTiler, Mapbox and other suitable
+alternatives are research candidates only. No provider, architecture,
+dependency or implementation is selected. Separate explicit owner
+authorization is required before GQ-02 research or implementation begins;
+eventual implementation should follow GQ-01 owner acceptance. GQ-01 remains
+the active workstream and P3-02 remains NOT STARTED.
 
 P3-02 scope is now documented: MET Norway is the primary global weather
 provider; EONET may be implemented under a fail-closed publication boundary

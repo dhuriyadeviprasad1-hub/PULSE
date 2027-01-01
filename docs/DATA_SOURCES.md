@@ -61,6 +61,27 @@ Decision: APPROVED / REJECTED / NEEDS REVIEW
 
 ## Earth imagery asset register
 
+### GQ-02 potential imagery research candidates — UNAPPROVED
+
+- **Status:** Research candidates only. No provider is selected.
+- **MapTiler:** Potential future progressive satellite tile/imagery research
+  candidate. Commercial/non-commercial rights, attribution, API keys/accounts,
+  free-tier limits/pricing, caching/redistribution restrictions, global
+  coverage and India city-level resolution require separate official review.
+- **Mapbox:** Potential future progressive satellite tile/imagery research
+  candidate. Commercial/non-commercial rights, attribution, API keys/accounts,
+  free-tier limits/pricing, caching/redistribution restrictions, global
+  coverage and India city-level resolution require separate official review.
+- **Other legally suitable alternatives:** May be researched later if they
+  provide suitable progressive satellite imagery, current terms, attribution,
+  coverage and city-level resolution. No alternative is selected.
+- **Google Earth imagery:** Not assumed reusable. Any future use would require
+  separate rights/terms investigation and explicit approval.
+- **GQ-02 gate:** Separate explicit owner authorization is required before
+  GQ-02 research or implementation begins. Eventual implementation should
+  follow GQ-01 owner acceptance. This register does not approve any provider,
+  API key, account, dependency or integration.
+
 ### NASA Blue Marble: Next Generation — September 2004
 
 - **Dataset:** Blue Marble: Next Generation — Base Map with Topography and

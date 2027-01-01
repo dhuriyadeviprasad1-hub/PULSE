@@ -29,6 +29,7 @@ type GlobeViewProps = {
   onViewChange: (view: GlobeViewpoint) => void;
   onRestoreComplete: (requestId: number) => void;
   restoreRequest: RestoreRequest | null;
+  fixedUtcTimestamp?: string | number | Date;
 };
 
 type GlobeFailureProps = {
@@ -198,6 +199,7 @@ export function GlobeView({
   onViewChange,
   onRestoreComplete,
   restoreRequest,
+  fixedUtcTimestamp,
 }: GlobeViewProps) {
   const [availability, setAvailability] =
     useState<Availability>("checking");
@@ -261,6 +263,7 @@ export function GlobeView({
             >
               <GlobeRenderer
                 events={events}
+                fixedUtcTimestamp={fixedUtcTimestamp}
                 onAmbiguousPick={setChooserEventIds}
                 onSelectEvent={onSelectEvent}
                 onRestoreComplete={onRestoreComplete}
